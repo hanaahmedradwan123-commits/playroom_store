@@ -1,0 +1,66 @@
+{% macro module_header(title, module, subtitle='', back_url='', back_label='Dashboard', actions=[]) %}
+<section class="staff-module staff-module-{{ module }}" aria-labelledby="module-heading">
+  <div class="staff-module-content">
+    {% if back_url %}<a class="staff-breadcrumb" href="{{ back_url }}">← {{ back_label }}</a>{% endif %}
+    <h1 id="module-heading">{{ title }}</h1>
+    {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+    {% if actions %}<div class="staff-module-actions">{% for href,label,style in actions %}<a class="button {{ style }}" href="{{ href }}">{{ label }}</a>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="staff-module-art" aria-hidden="true"></div>
+</section>
+{% endmacro %}
+
+{% macro thumbnail(name, filename) %}
+<span class="staff-thumb" aria-hidden="true">{% if filename %}<img src="{{ url_for('static',filename='images/products/' ~ filename) }}" alt="" loading="lazy" decoding="async" data-staff-thumb>{% else %}<span>▧</span>{% endif %}</span>
+{% endmacro %}
+
+{% macro empty(message) %}
+<div class="staff-empty"><span aria-hidden="true">⚄</span><p>{{ message }}</p></div>
+{% endmacro %}
+
+{% macro table_search(id, label='Search this list') %}
+<div class="staff-list-tools" data-staff-filter="{{ id }}" hidden>
+  <label><span class="sr">{{ label }}</span><input type="search" placeholder="{{ label }}" data-staff-search autocomplete="off"></label>
+  <button type="button" class="light" data-staff-clear>Clear</button>
+  <span class="staff-result-count" role="status" data-staff-count></span>
+</div>
+{% endmacro %}
+
+{% macro order_pipeline(state) %}
+<ol class="staff-order-pipeline" aria-label="Order progress">
+  <li class="done"><span aria-hidden="true">✓</span><strong>Requested</strong></li>
+  {% if state == 'Denied' %}<li class="stopped" aria-current="step"><span aria-hidden="true">×</span><strong>Denied</strong></li>
+  {% else %}<li class="{{ 'done' if state in ('Approved','Received') else 'current' }}" {% if state not in ('Approved','Received') %}aria-current="step"{% endif %}><span aria-hidden="true">{{ '✓' if state in ('Approved','Received') else '2' }}</span><strong>{{ 'Approved' if state in ('Approved','Received') else 'Awaiting approval' }}</strong></li>
+  <li class="{{ 'done' if state == 'Received' else 'future' }}" {% if state == 'Received' %}aria-current="step"{% endif %}><span aria-hidden="true">{{ '✓' if state == 'Received' else '3' }}</span><strong>Received</strong></li>{% endif %}
+</ol>
+{% endmacro %}
+
+{% macro illustrated_link(href, label, artwork) %}
+<a href="{{ href }}" class="staff-navigation-tile staff-photo-tile art-{{ artwork }}"><span>{{ label }}</span><span class="staff-card-arrow" aria-hidden="true">→</span></a>
+{% endmacro %}
+
+{% macro dashboard_metric(href, label, value, artwork, slot) %}
+<a href="{{ href }}" class="panel metric-card staff-photo-tile art-{{ artwork }} metric-{{ slot }}">
+    <span class="metric-label">{{ label }}</span><strong>{{ value }}</strong>
+    <span class="metric-arrow" aria-hidden="true">→</span>
+</a>
+{% endmacro %}
+
+{% macro dashboard_ring(segments, total, label, color_map) %}
+{% set ring = namespace(offset=0, stops=[]) %}
+{% for name, count in segments %}
+    {% set next = ring.offset + (count/(total or 1)*100) %}
+    {% if count > 0 %}{% set ring.stops = ring.stops + [color_map.get(name,'#a59aab') ~ ' ' ~ ring.offset ~ '% ' ~ next ~ '%'] %}{% endif %}
+    {% set ring.offset = next %}
+{% endfor %}
+<div class="dashboard-ring-composition">
+    <div class="dashboard-ring" style="--ring:{{ 'conic-gradient(' ~ ring.stops|join(',') ~ ')' if total and ring.stops else 'var(--line)' }}">
+        <div class="dashboard-ring-center"><strong>{{ total }}</strong><span>{{ label }}</span></div>
+    </div>
+    <ul class="dashboard-ring-legend">
+    {% for name, count in segments %}
+        <li><span class="dashboard-ring-dot" style="--segment-color:{{ color_map.get(name,'#a59aab') }}" aria-hidden="true"></span><span>{{ name|title }}</span><strong>{{ count }}</strong></li>
+    {% endfor %}
+    </ul>
+</div>
+{% endmacro %}

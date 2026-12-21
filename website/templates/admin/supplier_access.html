@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import module_header with context %}
+{% block content %}
+{{ module_header(title,'suppliers','Choose the companies this supplier account is allowed to manage.',url_for('admin.suppliers'),'Suppliers') }}
+<section class="panel narrow staff-data-panel">
+    <p>{{ account.email }} always has access to {{ account.supplier_name }}. Select any additional suppliers this account can manage.</p>
+    <form method="post">
+        {{ csrf() }}
+        {% for company in companies %}
+        <label class="staff-check-card">
+            <input type="checkbox" name="supplier_ids" value="{{ company.supplier_id }}"{% if company.supplier_id in granted %} checked{% endif %}>
+            {{ company.supplier_name }}
+        </label>
+        {% endfor %}
+        <div class="inline"><button>Save access</button><a href="{{ url_for('admin.suppliers') }}">Back to suppliers</a></div>
+    </form>
+</section>
+{% endblock %}

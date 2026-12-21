@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% from 'staff_components.html' import illustrated_link, dashboard_metric, dashboard_ring with context %}
+{% block content %}
+<section class="staff-hero staff-hero-admin" aria-labelledby="staff-dashboard-title">
+    <div class="staff-hero-copy"><p class="staff-kicker">Playroom · Admin</p><h1 id="staff-dashboard-title">Store dashboard<span>.</span></h1>
+        <p>Manage your catalog, stock, orders and sales.</p>
+        <div class="inline"><a class="button" href="{{ url_for('admin.products') }}">Manage products →</a><a class="button light" href="{{ url_for('admin.new_supply') }}">Create supplier order</a></div>
+    </div>
+    <div class="staff-hero-art" aria-hidden="true"><span class="staff-hero-token">⚄</span></div>
+</section>
+<div class="stats staff-stats" aria-label="Store overview">
+    {{ dashboard_metric(url_for('admin.products'), 'All products', stats.Products, 'catalog', '1') }}
+    {{ dashboard_metric(url_for('admin.products',review='PENDING'), 'Pending review', stats.Pending_review, 'review', '2') }}
+    {{ dashboard_metric(url_for('admin.inventory'), 'At reorder threshold', stats.Needs_reorder, 'low', '3') }}
+    {{ dashboard_metric(url_for('admin.supplies'), 'Pending deliveries', stats.Pending_deliveries, 'inventory', '4') }}
+    {{ dashboard_metric(url_for('admin.reports',name='sales'), 'Paid sales', stats.Sales_EGP|egp, 'value', '5') }}
+</div>
+<nav class="staff-quick-links staff-navigation-grid" aria-label="Admin modules">
+{{ illustrated_link(url_for('admin.categories'), 'Categories', 'categories') }}
+{{ illustrated_link(url_for('admin.brands'), 'Brands', 'brands') }}
+{{ illustrated_link(url_for('admin.suppliers'), 'Suppliers', 'suppliers') }}
+{{ illustrated_link(url_for('admin.promos'), 'Promo codes', 'promos') }}
+{{ illustrated_link('#reports', 'Reports', 'reports') }}
+{{ illustrated_link('#customer-orders', 'Customer orders', 'orders') }}
+</nav>
+<div class="dashboard-charts staff-charts">
+    <section class="panel staff-chart analytics-category"><div class="bar dashboard-chart-head"><h2>Catalog by category</h2><a href="{{ url_for('admin.categories') }}">Manage ↗</a></div>
+    {% for c in category_counts %}<div class="chart-row"><span>{{ c.category_name }}</span><div class="chart-track" aria-hidden="true"><i style="--chart-width:{{ (c.n/(category_counts[0].n or 1)*100)|round }}%"></i></div><strong>{{ c.n }}</strong></div>{% else %}<p>No catalog data yet.</p>{% endfor %}
+    <p class="chart-note">A product may belong to more than one category. Primary and additional categories are counted once each.</p></section>
+    <section class="panel staff-chart analytics-inventory"><div class="bar dashboard-chart-head"><h2>Inventory health</h2><a href="{{ url_for('admin.inventory') }}">Inventory ↗</a></div>
+    {% set inventory_segments = [] %}{% for c in inventory_counts %}{% if inventory_segments.append((c.state,c.n)) %}{% endif %}{% endfor %}
+    {{ dashboard_ring(inventory_segments, inventory_counts|sum(attribute='n'), 'Products', {'In stock':'#70b593','Low stock':'#e8aa42','Out of stock':'#da6c91','Review':'#ae87da','Archived':'#a59aab'}) }}
+    <a class="button light" href="{{ url_for('admin.products',review='PENDING') }}">Review pending products →</a></section>
+</div>
+<section class="panel staff-chart sales-chart analytics-sales" aria-labelledby="sales-heading"><div class="bar dashboard-chart-head dashboard-sales-head"><h2 id="sales-heading">Paid sales by day</h2><a href="{{ url_for('admin.reports',name='sales') }}">Full report ↗</a></div>
+{% if sales_days %}<p class="chart-note">Most recent {{ sales_days|length }} paid sales days</p><div class="sales-bars">{% for day in sales_days %}<div class="sales-day"><strong>{{ day.Revenue_EGP|egp }}</strong><div class="sales-bar-track" aria-hidden="true"><i style="--chart-height:{{ (day.Revenue_EGP/sales_max*100)|round }}%"></i></div><span>{{ day.Sale_day.strftime('%d %b') }}</span><small>{{ day.Orders }} {{ 'order' if day.Orders==1 else 'orders' }}</small></div>{% endfor %}</div>{% else %}<p>No completed paid sales yet.</p>{% endif %}
+</section>
+<section class="panel section-head" id="reports">
+    <div class="dashboard-chart-head"><h2>Reports</h2></div>
+    <div class="staff-navigation-grid staff-report-grid dashboard-report-list">{% for key, report in reports.items() %}{{ illustrated_link(url_for('admin.reports',name=key), report[0], {'sales':'value','customers':'suppliers','products':'catalog','pending':'review','promos':'promos'}.get(key,'reports')) }}{% endfor %}</div>
+</section>
+<section class="panel section-head" id="customer-orders" aria-labelledby="customer-orders-heading">
+    <div class="dashboard-chart-head"><h2 id="customer-orders-heading">Customer orders</h2></div>
+    {% if orders %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Payment</th><th scope="col">Paid</th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+                <tr>
+                    <th scope="row">#{{ order.order_id }}</th>
+                    <td>{{ order.first_name }} {{ order.last_name }}</td>
+                    <td>{{ order.order_date }}</td>
+                    <td><span class="staff-status" data-state="{{ order.order_status|lower }}">{{ order.order_status|title }}</span></td>
+                    <td><span class="staff-status" data-state="{{ (order.payment_status or 'Not recorded')|lower }}">{{ (order.payment_status or 'Not recorded')|title }}</span></td>
+                    <td>{{ order.amount|egp if order.payment_status == 'PAID' else '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No customer orders yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

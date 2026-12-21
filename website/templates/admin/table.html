@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import module_header, thumbnail, empty, table_search, order_pipeline with context %}
+{% block content %}
+{% set module = {'admin.products':'catalog','admin.brands':'catalog','admin.categories':'categories','admin.suppliers':'suppliers','admin.promos':'promos','admin.supplies':'orders','admin.supply':'orders','admin.stock_movements':'inventory','admin.reports':'reports'}.get(request.endpoint,'catalog') %}
+{% set desc = {'admin.products':'Manage game listings, prices, review and publication.','admin.brands':'Organize the publishers and brands in your game library.','admin.categories':'Organize how players discover games.','admin.suppliers':'Manage supplier contacts and portal accounts.','admin.promos':'Manage store discounts and promotion dates.','admin.supplies':'Track purchase orders from request through delivery.','admin.stock_movements':'Trace recorded supplier receipts and paid customer sales.','admin.reports':'Explore the activity recorded in the shared database.'}.get(request.endpoint,'') %}
+{% set actions = ([(create,'Add new','')] if create else []) + ([(reorder,'Create supplier order','light')] if reorder else []) + ([(secondary[0],secondary[1],'light')] if secondary else []) %}
+{{ module_header(title,module,desc,url_for('admin.dashboard'),'Dashboard',actions) }}
+<section class="panel staff-data-panel">
+{% if reports %}<nav class="chips staff-report-tabs" aria-label="Reports">{% for key, report in reports.items() %}<a href="{{ url_for('admin.reports',name=key) }}" {% if request.view_args.name==key %}aria-current="page"{% endif %}>{{ report[0] }}</a>{% endfor %}</nav>{% endif %}
+{% if reports %}
+{% set report_kind = request.view_args.name %}
+<div class="staff-report-chart staff-chart report-visual report-visual-{{ report_kind }}">
+    <div class="bar dashboard-chart-head"><h2>{{ report_chart_metric }}</h2><span class="staff-record-chip">{{ rows|length }} records</span></div>
+    {% if not report_chart %}
+        {{ empty('No data for this report yet.') }}
+    {% elif report_kind == 'sales' %}
+        <div class="sales-bars report-sales-bars">
+        {% for point in report_chart|reverse %}<div class="sales-day"><strong>{{ point.value|egp }}</strong><div class="sales-bar-track" aria-hidden="true"><i style="--chart-height:{{ (point.value/report_chart_max*100)|round(2) }}%"></i></div><span>{{ point.label }}</span></div>{% endfor %}
+        </div>
+    {% elif report_kind in ('customers', 'products') %}
+        <ol class="report-ranking">
+        {% for point in report_chart %}
+        <li><span class="report-rank" aria-hidden="true">{{ loop.index }}</span><div class="report-rank-content"><strong>{{ point.label }}</strong><div class="chart-track" aria-hidden="true"><i style="--chart-width:{{ (point.value/report_chart_max*100)|round(2) }}%"></i></div></div><strong class="report-rank-value">{{ point.value|egp if report_chart_money else point.value }}{{ ' units' if report_kind == 'products' else '' }}</strong></li>
+        {% endfor %}
+        </ol>
+    {% else %}
+        <div class="report-card-grid">
+        {% for point in report_chart %}
+        <article class="report-detail-card"><span>{{ 'Order #' if report_kind == 'pending' else '' }}{{ point.label }}</span><strong>{{ point.value }} <small>{{ 'units' if report_kind == 'pending' else 'uses' }}</small></strong><div class="chart-track" aria-hidden="true"><i style="--chart-width:{{ (point.value/report_chart_max*100)|round(2) }}%"></i></div></article>
+        {% endfor %}
+        </div>
+        <p class="chart-note">Bars compare each result with the largest value shown.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% if search %}<form class="inline staff-filter-bar" method="get"><label for="staff-product-search">Search products<input id="staff-product-search" type="search" name="q" placeholder="Name, Arabic name or SKU" value="{{ request.args.get('q','') }}"></label>{% if review_filter %}<label for="staff-review-status">Review status<select id="staff-review-status" name="review"><option value="">All review states</option>{% for r in ["APPROVED","PENDING","REJECTED"] %}<option {% if request.args.get("review")==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>{% endif %}<button>Filter</button><a class="button light" href="{{ url_for('admin.products') }}">Clear</a></form>{% endif %}
+{% if supply_order %}
+{% set state = 'Received' if supply_order.received_date else 'Denied' if supply_order.denied_at else 'Approved' if supply_order.approved_at else 'Awaiting approval' %}
+{{ order_pipeline(state) }}
+<dl class="staff-details">
+    <dt>Supplier</dt><dd>{{ supply_order.supplier_name }}</dd>
+    <dt>Status</dt><dd><span class="staff-status" data-state="{{ state|lower }}">{{ state }}</span></dd>
+    {% if supply_order.approved_at %}<dt>{{ 'Original approval' if supply_order.denied_at else 'Approved' }}</dt><dd>{{ supply_order.approved_at }}</dd>{% endif %}
+    {% if supply_order.denied_at %}<dt>Denied</dt><dd>{{ supply_order.denied_at }}</dd>{% endif %}
+    <dt>Ordered</dt><dd>{{ supply_order.order_date }}</dd>
+    <dt>Created by</dt><dd>{{ supply_order.created_by or 'Not recorded' }}</dd>
+    {% if supply_order.received_date %}<dt>Received</dt><dd>{{ supply_order.received_date }}</dd><dt>Received by</dt><dd>{{ supply_order.received_by or 'Not recorded' }}</dd>{% endif %}
+</dl>
+{% endif %}
+{% if rows %}
+<div class="bar staff-results-heading staff-section-art art-{{ module }}"><h2>{{ 'Order items' if supply_order else 'Results' }}</h2><span class="staff-record-chip">{{ rows|length }} {{ 'record' if rows|length==1 else 'records' }}</span></div>
+{% if not search and not supply_order %}{{ table_search('admin-results') }}{% endif %}
+<div class="table-wrap"><table id="admin-results"><thead><tr>{% for key in rows[0] if not key.startswith('_') %}<th scope="col">{{ key | replace('_',' ') }}</th>{% endfor %}{% if edit or detail %}<th scope="col">Action</th>{% endif %}</tr></thead><tbody>
+{% for row in rows %}<tr>{% for key,value in row.items() if not key.startswith('_') %}<td>{% if key=='Product' and '_image_path' in row %}<div class="staff-product-cell">{{ thumbnail(value,row._image_path) }}<strong>{{ value }}</strong></div>{% elif value is not none and key|lower in ('status','approval','approval_status','review','availability','payment_status','payment','listing') %}<span class="staff-status" data-state="{{ value|string|lower }}">{{ value }}</span>{% else %}{{ value if value is not none else '—' }}{% endif %}</td>{% endfor %}{% if edit or detail %}<td><div class="staff-row-actions">{% if edit %}<a href="{{ url_for(edit,record_id=row.ID) }}" class="staff-row-action">Edit</a>{% endif %}{% if detail %}<a href="{{ url_for(detail,record_id=row.ID) }}" class="staff-row-action">{{ detail_label or 'View' }}</a>{% endif %}{% if request.endpoint=='admin.categories' and row.Products==0 %}<form method="post" action="{{ url_for('admin.delete_category',record_id=row.ID) }}" data-confirm="Delete this empty category?">{{ csrf() }}<button class="light" type="submit">Delete</button></form>{% endif %}</div></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('No records match.') }}{% endif %}
+{% if supply_order and rows %}<div class="staff-order-total"><span>Order total</span><strong>{{ supply_total|egp }}</strong></div>{% endif %}
+{% if supply_order and supply_order.denied_at %}<a class="button" href="{{ url_for('admin.new_supply') }}">Create replacement order</a>{% endif %}
+{% if supply_order and supply_order.approved_at and not (supply_order.denied_at or supply_order.received_date) %}<form method="post" data-confirm="Confirm that this delivery has arrived?">{{ csrf() }}<button>Confirm arrival</button></form>{% endif %}
+</section>{% endblock %}

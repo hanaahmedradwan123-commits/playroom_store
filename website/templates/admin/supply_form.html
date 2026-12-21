@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import module_header, empty with context %}
+{% block content %}{{ module_header(title,'orders','Choose a supplier, select quantities, and send the request for approval.',url_for('admin.supplies'),'Supplier orders') }}<section class="panel staff-data-panel">
+<form class="inline staff-filter-bar" method="get" action="{{ url_for('admin.new_supply') }}">
+    <label for="order-supplier">Choose a supplier
+        <select id="order-supplier" name="supplier_id" data-load-supplier required>
+            <option value="">Select a supplier</option>
+            {% for entry in suppliers %}
+            <option value="{{ entry.supplier_id }}" {% if selected_supplier and entry.supplier_id == selected_supplier.supplier_id %}selected{% endif %}>{{ entry.supplier_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button>Show products</button>
+</form>
+{% if quote_error %}<p class="alert" role="alert">{{ quote_error }}</p>{% endif %}{% if selected_supplier and products %}<form method="post" action="{{ url_for('admin.new_supply') }}">{{ csrf() }}
+<input type="hidden" name="supplier_id" value="{{ selected_supplier.supplier_id }}">
+<div class="staff-subheading staff-section-art art-orders"><h2>Products from {{ selected_supplier.supplier_name }}</h2>
+<p>Enter the quantities to send for supplier approval. Each order line keeps its current wholesale price.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Store stock</th><th>Supplier available</th><th>Reorder at</th><th>Quantity</th><th>Supplier range per unit</th><th>Quoted per unit</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{% if p.product_id == focus_id %}<strong>{{ p.product_name }}</strong>{% else %}{{ p.product_name }}{% endif %}</td><td>{{ p.stock_quantity }}</td><td>{{ [0, p.supplier_stock - p.reserved]|max if p.supplier_stock is not none else "Unknown" }}<br><small>{{ p.reserved }} reserved</small></td><td>{{ p.reorder_level }}</td>
+<td><input {% if p.product_id == focus_id %}autofocus {% endif %}name="qty_{{ p.product_id }}" value="{{ (quantities or {}).get(p.product_id) or '' }}" aria-label="{{ p.product_name }} quantity" type="number" placeholder="e.g. 10" min="1" max="2147483647"></td>
+<td>{% if p.cost_source == 'SUPPLIER_LISTED' %}Supplier listed{% else %}{{ p.min_unit_cost|egp }}–{{ p.max_unit_cost|egp }}{% endif %}</td><td>{{ p.quoted_unit_cost|egp }}<input type="hidden" name="quote_{{ p.product_id }}" value="{{ p.quoted_unit_cost }}"></td></tr>{% endfor %}</tbody></table></div>
+<div class="staff-order-total" aria-live="polite"><span>Reviewed order total</span><strong data-po-total>EGP 0.00</strong></div><div class="staff-form-footer"><button data-send-supplier-order>Send order to {{ selected_supplier.supplier_name }}</button></div></form>
+{% elif selected_supplier %}<p>{{ selected_supplier.supplier_name }} has no available products.</p>
+{% else %}{{ empty('Select a supplier to see the products you can order.') }}{% endif %}</section>{% endblock %}

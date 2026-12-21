@@ -1,0 +1,143 @@
+/* Illustrated operations cards — the same original game photography as the shop.
+   Artwork is decorative; real totals, accessible names, links and forms are unchanged. */
+:is(.admin-portal,.supplier-portal){
+ --photo-atlas:url("images/playroom-collections-atlas.jpg");
+}
+.art-value,.art-promos{--art-color:#f6aebc;--art-x:0%;--art-y:0%}
+.art-review,.art-low{--art-color:#ffe08a;--art-x:33.333%;--art-y:0%}
+.art-inventory,.art-approved{--art-color:#bde4c9;--art-x:66.666%;--art-y:0%}
+.art-categories{--art-color:#ffe08a;--art-x:100%;--art-y:0%}
+.art-catalog{--art-color:#d3b5ee;--art-x:0%;--art-y:50%}
+.art-orders{--art-color:#b9d8ed;--art-x:33.333%;--art-y:50%}
+.art-out{--art-color:#f6b3cc;--art-x:66.666%;--art-y:50%}
+.art-reports{--art-color:#f8c0a9;--art-x:100%;--art-y:50%}
+.art-suppliers,.art-approved{--art-color:#c5e0a8;--art-x:0%;--art-y:100%}
+.art-profile{--art-color:#f9d975;--art-x:33.333%;--art-y:100%}
+.art-brands{--art-color:#dfb8e9;--art-x:66.666%;--art-y:100%}
+.art-education{--art-color:#b9e2d9;--art-x:100%;--art-y:100%}
+:is(.admin-portal,.supplier-portal) .staff-photo-tile,
+:is(.admin-portal,.supplier-portal) .staff-section-art{
+ position:relative;isolation:isolate;overflow:hidden;color:#710d2d;
+ background:var(--art-color,#e5d3f4);border-radius:20px;
+}
+:is(.admin-portal,.supplier-portal) .staff-photo-tile::before,
+:is(.admin-portal,.supplier-portal) .staff-section-art::before{
+ content:"";position:absolute;top:0;right:0;bottom:0;width:var(--art-width,49%);z-index:-1;pointer-events:none;
+ background-image:var(--photo-atlas);background-size:400% 300%;background-position:var(--art-x,0%) var(--art-y,50%);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 25%);mask-image:linear-gradient(90deg,transparent 0%,#000 25%);
+ transform-origin:right center;transition:transform .55s var(--staff-ease);
+}
+:is(.admin-portal,.supplier-portal) a.staff-photo-tile{transition:transform .28s var(--staff-ease),box-shadow .28s var(--staff-ease);text-decoration:none}
+:is(.admin-portal,.supplier-portal) a.staff-photo-tile:hover{transform:translateY(-4px);box-shadow:0 12px 24px #710d2d20;color:#710d2d}
+:is(.admin-portal,.supplier-portal) a.staff-photo-tile:hover::before,
+:is(.admin-portal,.supplier-portal) a.staff-photo-tile:focus-visible::before{transform:scale(1.07)}
+:is(.admin-portal,.supplier-portal) a.staff-photo-tile:active{transform:translateY(0) scale(.99)}
+/* Large 3-column dashboard cards, with real totals and no fake analytics. */
+:is(.admin-portal,.supplier-portal) .staff-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:18px 0}
+:is(.admin-portal,.supplier-portal) .staff-stats .metric-card.panel{
+ grid-column:span 2;display:flex;justify-content:center;align-items:flex-start;gap:9px;
+ padding:22px 47% 22px 20px;min-height:158px;background:var(--art-color);border:0;box-shadow:none;border-radius:22px;
+}
+:is(.admin-portal,.supplier-portal) .staff-stats .metric-card:nth-last-child(-n+2){grid-column:span 3;--art-width:40%}
+:is(.admin-portal,.supplier-portal) .metric-label{font-size:clamp(.94rem,1.45vw,1.25rem);font-weight:850;line-height:1.17;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}
+:is(.admin-portal,.supplier-portal) .metric-card strong{font-size:clamp(1.4rem,2.7vw,2.65rem);line-height:1.04;max-width:100%;font-weight:950;letter-spacing:-.055em}
+.metric-arrow,.staff-card-arrow,.stock-arrow{
+ position:absolute;inset:auto 12px 12px auto;display:grid;place-items:center;width:34px;height:34px;padding:0;
+ background:#fff9efdc;color:#710d2d;border-radius:50%;font:850 1.13rem/1 system-ui;box-shadow:0 3px 9px #710d2d12;
+ transition:transform .25s var(--staff-ease);
+}
+a.staff-photo-tile:hover :is(.staff-card-arrow,.metric-arrow,.stock-arrow){transform:translateX(3px)}
+/* Module navigation and report shortcuts, not browser-default pills. */
+:is(.admin-portal,.supplier-portal) .staff-navigation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+:is(.admin-portal,.supplier-portal) .staff-navigation-tile{
+ display:flex;align-items:center;min-height:112px;padding:16px 43% 16px 17px;
+ font-size:clamp(1.05rem,1.65vw,1.4rem);font-weight:900;letter-spacing:-.04em;line-height:1.13;
+ border:0;border-radius:19px;background:var(--art-color);color:#710d2d;box-shadow:none;min-width:0;overflow-wrap:anywhere;
+}
+:is(.admin-portal,.supplier-portal) .staff-navigation-tile:hover{background:var(--art-color)}
+.supplier-portal .staff-navigation-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(.admin-portal,.supplier-portal) .staff-report-grid{margin-bottom:0}
+/* Section and chart headers echo the module photograph without obscuring data. */
+:is(.admin-portal,.supplier-portal) .staff-section-art{
+ --art-width:min(34%,160px);min-height:83px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ gap:8px 14px;padding:15px min(36%,170px) 15px 17px;margin:0 0 16px;line-height:1.18;border:0;
+}
+:is(.admin-portal,.supplier-portal) .staff-section-art h2{
+ color:#710d2d;font-size:clamp(1.2rem,2vw,1.75rem);font-weight:900;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere;
+}
+:is(.admin-portal,.supplier-portal) .staff-section-art a:not(.button){color:#710d2d;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+:is(.admin-portal,.supplier-portal) .staff-section-art .staff-record-chip{background:#fff9efb8;color:#710d2d;white-space:normal}
+:is(.admin-portal,.supplier-portal) .staff-section-art p{color:#710d2d}
+:is(.admin-portal,.supplier-portal) .staff-field-group.staff-section-art{
+ min-height:68px;color:#710d2d;font-weight:850;font-size:1.2rem!important;--art-width:min(28%,135px);margin:12px 0 0!important;display:flex;align-items:center;
+}
+:is(.admin-portal,.supplier-portal) .staff-stock-card.staff-photo-tile{
+ min-height:124px;padding:17px 42% 20px 17px;justify-content:center;gap:9px;background:var(--art-color);border-radius:20px;
+}
+.staff-stock-card.staff-photo-tile>span:first-child{font-size:1.02rem;font-weight:850;line-height:1.14;overflow-wrap:anywhere}
+.staff-stock-card.staff-photo-tile strong{font-size:clamp(1.45rem,3vw,2.5rem)}
+.staff-stock-card.staff-photo-tile[aria-current="page"]{border-color:#810c32;box-shadow:0 4px 0 #810c32}
+.staff-status{white-space:normal;max-width:100%;line-height:1.25}
+.staff-status::before{flex:none}
+:is(.admin-portal,.supplier-portal) .staff-module-art{inset:0 0 0 auto;width:min(33%,390px);background-size:400% 300%}
+:is(.admin-portal,.supplier-portal) .staff-editor label{font-weight:750}
+@media(min-width:761px) and (max-width:1050px){
+ :is(.admin-portal,.supplier-portal) .staff-stats .metric-card.panel{min-height:138px;padding:16px 44% 16px 15px}
+ :is(.admin-portal,.supplier-portal) .staff-navigation-tile{padding-left:13px}
+ .supplier-portal .staff-navigation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ :is(.admin-portal,.supplier-portal) .staff-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ :is(.admin-portal,.supplier-portal) .staff-stats .metric-card.panel{grid-column:span 1;min-height:132px;padding:12px 38% 13px 12px;border-radius:18px;--art-width:43%}
+ :is(.admin-portal,.supplier-portal) .staff-stats .metric-card:last-child:nth-child(odd){grid-column:1/-1;min-height:116px;--art-width:39%}
+ :is(.admin-portal,.supplier-portal) .metric-card strong{font-size:clamp(1.3rem,4.5vw,1.9rem)}
+ :is(.admin-portal,.supplier-portal) .metric-label{font-size:.94rem;letter-spacing:-.025em}
+ :is(.admin-portal,.supplier-portal) .staff-navigation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ :is(.admin-portal,.supplier-portal) .staff-navigation-tile{min-height:108px;padding:12px 37% 12px 12px;font-size:1rem;--art-width:44%;border-radius:16px}
+ :is(.admin-portal,.supplier-portal) .staff-section-art{min-height:77px;padding:12px min(33%,110px) 12px 12px;--art-width:min(30%,100px);border-radius:15px}
+ :is(.admin-portal,.supplier-portal) .staff-section-art h2{font-size:1.14rem}
+ :is(.admin-portal,.supplier-portal) .staff-stock-card.staff-photo-tile{min-height:112px;padding:12px 35% 12px 11px;border-radius:17px;--art-width:40%}
+ .staff-stock-card.staff-photo-tile>span:first-child{font-size:.9rem}
+ .metric-arrow,.staff-card-arrow,.stock-arrow{width:27px;height:27px;font-size:.94rem;right:8px;bottom:8px}
+ :is(.admin-portal,.supplier-portal) .staff-module-art{width:28%}
+}
+@media(max-width:420px){
+ :is(.admin-portal,.supplier-portal) .staff-stats{grid-template-columns:1fr}
+ :is(.admin-portal,.supplier-portal) .staff-stats .metric-card.panel{grid-column:1/-1;min-height:112px;padding:14px 43% 14px 16px;--art-width:42%}
+ :is(.admin-portal,.supplier-portal) .metric-label{font-size:1.03rem}
+ :is(.admin-portal,.supplier-portal) .staff-navigation-tile{min-height:110px;padding-right:34%}
+ :is(.admin-portal,.supplier-portal) .staff-stock-card.staff-photo-tile{padding-right:32%}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.admin-portal,.supplier-portal) .staff-photo-tile,
+ :is(.admin-portal,.supplier-portal) .staff-photo-tile::before,
+ :is(.admin-portal,.supplier-portal) .staff-section-art::before{animation:none!important;transition:none!important}
+}
+/* Preserve the proportions of the original game photos on tall/narrow heroes. */
+.art-review{--art-color:#f6b3cc;--art-x:66.666%;--art-y:50%}
+.supplier-portal .metric-2.art-review{--art-color:#ffe08a;--art-x:33.333%;--art-y:0%}
+.supplier-portal .metric-4.art-promos{--art-color:#f6b3cc;--art-x:66.666%;--art-y:50%}
+:is(.admin-portal,.supplier-portal) .staff-module-art{
+ width:auto;height:100%;max-width:33%;aspect-ratio:1.2;inset:0 0 0 auto;
+}
+:is(.admin-portal,.supplier-portal) .staff-menu-group a span{
+ flex:0 0 37px;width:37px;height:37px;border-radius:10px;
+ background:var(--art-color,#d3b5ee) var(--photo-atlas) var(--art-x,0%) var(--art-y,50%)/400% 300%;
+ color:transparent;font-size:0;
+}
+.staff-menu-group a[href*="/inventory"]{--art-color:#bde4c9;--art-x:66.666%;--art-y:0%}
+.staff-menu-group a[href*="/categories"]{--art-color:#ffe08a;--art-x:100%;--art-y:0%}
+.staff-menu-group a[href*="/brands"]{--art-color:#dfb8e9;--art-x:66.666%;--art-y:100%}
+.staff-menu-group a[href*="/suppliers"],.staff-menu-group a[href*="/account"]{--art-color:#c5e0a8;--art-x:0%;--art-y:100%}
+.staff-menu-group a[href*="/promos"]{--art-color:#f6aebc;--art-x:0%;--art-y:0%}
+.staff-menu-group a[href*="supplier-orders"],.staff-menu-group a[href*="#orders"],.staff-menu-group a[href*="#customer-orders"]{--art-color:#b9d8ed;--art-x:33.333%;--art-y:50%}
+.staff-menu-group a[href*="#reports"]{--art-color:#f8c0a9;--art-x:100%;--art-y:50%}
+.staff-menu-group a[href*="/items/new"]{--art-color:#ffe08a;--art-x:100%;--art-y:0%}
+@media(max-width:760px){
+ :is(.admin-portal,.supplier-portal) .staff-hero-art,
+ :is(.admin-portal,.supplier-portal) .staff-module-art{
+  top:auto;bottom:0;left:auto;right:0;width:min(33%,160px);height:auto;max-width:none;aspect-ratio:1;
+  -webkit-mask-image:radial-gradient(ellipse at 84% 82%,#000 47%,transparent 83%);mask-image:radial-gradient(ellipse at 84% 82%,#000 47%,transparent 83%)
+ }
+ :is(.admin-portal,.supplier-portal) .staff-hero-token{display:none}
+}
