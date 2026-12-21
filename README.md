@@ -52,7 +52,7 @@
 | **Jana Bassem** | 2304066 | Admin and supplier dashboards | [@janabassem99](https://github.com/janabassem99) |
 | **Farida Mohamed** | 2304245 | Customer website and product catalog | [@farida596](https://github.com/farida596) |
 
-AI assistance was used to generate and test the draft under the instructor authorization reported by the project requester. The team reviews each assigned component and records actual contributions in its commit history.
+
 
 ---
 
