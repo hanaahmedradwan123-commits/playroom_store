@@ -1,0 +1,61 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import module_header, thumbnail with context %}
+{% block content %}{% set staff = config.PORTAL in ('admin','supplier') or request.blueprint in ('admin','supplier') %}
+{% set module = {'admin.adjust_stock':'inventory','admin.product_form':'catalog','admin.category_form':'categories','admin.brand_form':'catalog','admin.supplier_form':'suppliers','admin.supplier_account':'suppliers','admin.promo_form':'promos','supplier.new_item':'catalog','supplier.item_price':'promos','supplier.item_stock':'inventory'}.get(request.endpoint,'profile') %}
+{% if staff %}
+{% set destination = {'admin.adjust_stock':('admin.inventory','Inventory'),'admin.product_form':('admin.products','Products'),'admin.category_form':('admin.categories','Categories'),'admin.brand_form':('admin.brands','Brands'),'admin.supplier_form':('admin.suppliers','Suppliers'),'admin.supplier_account':('admin.suppliers','Suppliers'),'admin.promo_form':('admin.promos','Promo codes'),'supplier.new_item':('supplier.portal','Supplier workspace'),'supplier.item_price':('supplier.portal','Supplier workspace'),'supplier.item_stock':('supplier.portal','Supplier workspace')}.get(request.endpoint,(portal_home,'Dashboard')) %}
+{% set detail = {'admin.product_form':'Manage game details, catalog classification and listing status.','supplier.new_item':'New games remain hidden until administrator approval.','supplier.item_price':'Changes apply to new purchase orders only.','supplier.item_stock':'Supplier stock is separate from Playroom’s physical stock.','admin.supplier_account':'Create or update the supplier portal credentials.','admin.promo_form':'Configure the discount, validity period and active status. Reuse a code for a separate, non-overlapping period.'}.get(request.endpoint,'') %}
+{{ module_header(title,module,detail,url_for(destination[0])+('#items' if request.endpoint in ('supplier.item_price','supplier.item_stock') else ''),destination[1]) }}
+{% endif %}
+<section class="panel narrow{{ ' editor' if fields|length > 7 else '' }}{{ ' staff-editor' if staff else '' }}">{% if not staff %}<h1>{{ title }}</h1>{% endif %}{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form method="post" data-validate>{{ csrf() }}{% if request.endpoint == "admin.product_form" %}<input type="hidden" name="catalog_form" value="1">{% if record and record.sku %}<div class="staff-product-preview">{{ thumbnail(record.product_name,record.image_path) }}<div><strong>{{ record.product_name }}</strong><p>SKU: {{ record.sku }} · {{ record.data_origin|replace("_"," ") }}</p></div></div>{% if record.market_price is not none %}<p>Observed market price: {{ record.market_price|egp }} (research reference, not supplier cost). {% if record.market_discount %}Observed discount: {{ record.market_discount }}%.{% endif %}</p>{% endif %}{% endif %}{% endif %}
+{% if g.active_supplier %}<input type="hidden" name="active_supplier_id" value="{{ g.active_supplier.supplier_id }}">{% endif %}
+{% for field in fields %}{% set key,label,kind,limit=field[:4] %}{% set optional=field|length>4 and field[4] %}{% set entry=(record or {}).get(key,'') %}
+{% set stock_reason=request.endpoint=='admin.adjust_stock' and key=='reason' %}
+{% set reducing=request.endpoint=='admin.adjust_stock' and (record or {}).get('expected_stock','')|string|length>0 and (record or {}).get('target_stock','')|string|length>0 and (record or {}).get('target_stock')|int < (record or {}).get('expected_stock')|int %}
+{% set hints={'min_players':'Whole number, 1–99. Example: 2.', 'max_players':'Whole number, 1–99; at least the minimum. Example: 6.', 'min_age':'Age in years, 1–99. Example: 8.', 'play_time':'Playing duration in minutes, 1–9999. Example: 30.', 'code':'Up to 30 letters, digits, underscores or hyphens. Reuse allowed for non-overlapping periods.', 'discount_percent':'0.01–100 percent.', 'start_date':'Cairo local time.', 'end_date':'Cairo local time; strictly after the start. The offer expires at this time.', 'total_limit':'Blank = unlimited paid redemptions.', 'customer_limit':'Blank = unlimited per customer.', 'phone':'Local or international number, 7–15 digits. Example: +201012345678.', 'email':'Example: name@example.com, .net, .org or country-code domain.', 'image_path':'Existing file in the product images folder, or leave blank.', 'reason':'Required for a decrease. Explain damage, loss or discrepancy.', 'target_stock':'Enter the desired total. Increases require a supplier order.'} %}
+{% set placeholders = {
+    'first_name':'e.g. Jana', 'last_name':'e.g. Bassem',
+    'email':'e.g. name@example.com', 'phone':'e.g. +201012345678',
+    'password':'At least 8 characters' if password_min else 'Enter your password',
+    'product_name':'e.g. Family Quiz', 'description':'Describe the game and what is included',
+    'price':'e.g. 450.00', 'reorder_level':'e.g. 5',
+    'min_players':'e.g. 2', 'max_players':'e.g. 6', 'min_age':'e.g. 8', 'play_time':'e.g. 30',
+    'image_path':'e.g. game-cover.jpg', 'arabic_name':'مثال: لعبة عائلية',
+    'subcategory':'e.g. Trivia games', 'short_description':'A quick overview of the game',
+    'gameplay_instructions':'Explain setup, turns and how to win',
+    'game_language':'e.g. Arabic / English', 'source_url':'https://example.com/product',
+    'source_note':'Enter source, edition or verification details',
+    'supplier_name':'e.g. Alexandria Games Supply', 'address':'e.g. 12 Example St, Alexandria',
+    'code':'e.g. PLAY10', 'discount_percent':'e.g. 10',
+    'total_limit':'e.g. 100', 'customer_limit':'e.g. 1',
+    'expected_stock':'Current quantity', 'target_stock':'e.g. 10',
+    'reason':'e.g. 2 damaged boxes removed', 'brand_name':'e.g. Mattel',
+    'category_name':'e.g. Party Games', 'unit_cost':'e.g. 250.00',
+    'supplier_stock':'e.g. 30 (blank if unknown)',
+    'start_date':'Choose start date and time', 'end_date':'Choose end date and time'
+} %}
+{% set prompt=placeholders.get(key, 'Enter ' ~ label|lower) %}
+{% set hint=hints.get(key) %}{% set invalid=error_field==key %}
+{% if staff and request.endpoint=='admin.product_form' and key in ('product_name','price','arabic_name','approval_status','category_id') %}<h2 class="staff-field-group staff-section-art art-{{ {'product_name':'catalog','price':'value','arabic_name':'categories','approval_status':'review','category_id':'suppliers'}[key] }}">{{ {'product_name':'Game details','price':'Pricing and gameplay','arabic_name':'Catalog information','approval_status':'Publication and review','category_id':'Categories and suppliers'}[key] }}</h2>{% endif %}
+{% if staff and request.endpoint=='supplier.new_item' and key in ('product_name','price','min_players') %}<h2 class="staff-field-group staff-section-art art-{{ {'product_name':'catalog','price':'value','min_players':'categories'}[key] }}">{{ {'product_name':'Game details','price':'Pricing','min_players':'Playing information'}[key] }}</h2>{% endif %}
+<label for="{{ key }}" {% if invalid %}class="invalid-field"{% endif %}>{{ label }}{% if stock_reason %}<span class="staff-optional" id="stock-reason-status"> {{ 'Required' if reducing else 'Required only for reductions' }}</span>{% elif staff and optional %}<span class="staff-optional">Optional</span>{% endif %}
+{% if kind in ('select','choice') %}<select id="{{ key }}" name="{{ key }}" {% if hint or invalid %}aria-describedby="{{ key ~ '-hint' if hint else '' }} {{ key ~ '-error' if invalid else '' }}"{% endif %} {% if invalid %}aria-invalid="true"{% endif %} {{ '' if optional else 'required' }}><option value="">{{ {'category_id':'Select category','brand_id':'Select brand','difficulty':'Select difficulty','is_active':'Select status','approval_status':'Select approval status','is_archived':'Select archive status'}.get(key,'Select an option') }}</option>{% for id,choice in limit %}<option value="{{ id }}" {% if entry==id or (entry=='' and key=='is_active' and id==1) %}selected{% endif %}>{{ choice }}</option>{% endfor %}</select>
+{% elif kind=='multiselect' %}<select id="{{ key }}" name="{{ key }}" {% if hint or invalid %}aria-describedby="{{ key ~ '-hint' if hint else '' }} {{ key ~ '-error' if invalid else '' }}"{% endif %} {% if invalid %}aria-invalid="true"{% endif %} multiple {{ '' if optional else 'required' }} aria-describedby="{{ key }}-help">{% for id,choice in limit %}<option value="{{ id }}" {% if id in (entry or []) %}selected{% endif %}>{{ choice }}</option>{% endfor %}</select><small id="{{ key }}-help">Select options using Ctrl (Windows) or Command (Mac).</small>
+{% elif kind=='textarea' %}<textarea id="{{ key }}" name="{{ key }}" placeholder="{{ prompt }}" {% if hint or invalid %}aria-describedby="{{ key ~ '-hint' if hint else '' }} {{ key ~ '-error' if invalid else '' }}"{% endif %} {% if invalid %}aria-invalid="true"{% endif %} maxlength="{{ limit }}" {{ 'required' if (stock_reason and reducing) or not optional else '' }}>{{ entry or '' }}</textarea>
+{% elif kind in ('number','positive','decimal','percent') %}<input id="{{ key }}" type="number" name="{{ key }}" {% if key=='expected_stock' %}readonly{% endif %} {% if hint or invalid %}aria-describedby="{{ key ~ '-hint' if hint else '' }} {{ key ~ '-error' if invalid else '' }}"{% endif %} {% if invalid %}aria-invalid="true"{% endif %} value="{{ entry if entry is not none else '' }}" min="{{ {'positive':1,'percent':'0.01','decimal':'0.01'}.get(kind,0) }}" max="{{ limit }}" step="{{ '0.01' if kind in ('decimal','percent') else '1' }}" placeholder="{{ prompt }}" {{ '' if optional else 'required' }}>
+{% else %}<input id="{{ key }}" type="{{ kind }}" name="{{ key }}" placeholder="{{ prompt }}" {% if kind=='email' %}pattern="[^\s@]+@[^\s@]+\.[A-Za-z]{2,63}"{% elif kind=='tel' %}inputmode="tel" {% endif %} {% if hint or invalid %}aria-describedby="{{ key ~ '-hint' if hint else '' }} {{ key ~ '-error' if invalid else '' }}"{% endif %} {% if invalid %}aria-invalid="true"{% endif %} value="{{ entry.isoformat(timespec='minutes') if entry and kind=='datetime-local' and entry is not string else (entry or '') }}" {% if limit %}maxlength="{{ limit }}"{% endif %} {% if key=='password' and password_min %}minlength="{{ password_min }}"{% endif %} {{ '' if optional else 'required' }}>{% endif %}
+{% if hint %}<small class="field-hint" id="{{ key }}-hint">{{ hint }}</small>{% endif %}
+{% if invalid %}<small class="field-error" id="{{ key }}-error" role="alert">{{ error }}</small>{% endif %}
+</label>{% endfor %}
+{% if request.endpoint=='admin.adjust_stock' %}<label class="check"><input type="checkbox" name="confirm_adjustment" value="1" {% if request.method=='POST' and request.form.get('confirm_adjustment')=='1' %}checked{% endif %} {% if (record or {}).get('target_stock')|int < (record or {}).get('expected_stock')|int %}required{% endif %}> Confirm reduction if the target is below current stock</label>{% if error_field=='confirm_adjustment' %}<small class="field-error" role="alert">{{ error }}</small>{% endif %}{% endif %}
+<div class="inline{{ ' staff-form-footer' if staff else '' }}">
+    <button>{{ 'Sign in' if login else 'Save' }}</button>{% if staff %}<a class="button light" href="{{ url_for(destination[0]) }}{{ '#items' if request.endpoint in ('supplier.item_price','supplier.item_stock') else '' }}">Cancel</a>{% endif %}
+</div>
+</form>
+{% if supplier_access %}<p><a href="{{ supplier_access }}">Manage company access</a></p>{% endif %}
+{% if login %}
+<p>New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+{% elif duplicate_email %}
+<p><a href="{{ url_for('auth.login') }}">Sign in to your existing account</a></p>
+{% endif %}
+</section>{% endblock %}

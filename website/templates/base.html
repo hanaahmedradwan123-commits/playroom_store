@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Shop board games, card games and puzzles at playroom.">
+    <meta name="theme-color" content="#FFF9FC">
+    <title>{{ title }} · playroom.</title>
+    <script src="{{ url_for('static',filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static',filename='main.css',v=5) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='pop-play.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='living-play.css',v=2) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='living-commerce.css',v=1) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='living-staff.css',v=6) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='playroom-select.css',v=1) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='staff-illustrated.css',v=1) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='staff-dashboard.css',v=2) }}">
+    <script src="{{ url_for('static',filename='main.js',v=6) }}" defer></script>
+    <script src="{{ url_for('static',filename='playroom-select.js',v=1) }}" defer></script>
+    <script src="{{ url_for('static',filename='living-staff.js',v=3) }}" defer></script>
+    <script src="{{ url_for('static',filename='pop-play.js',v=5) }}" defer></script>
+</head>
+{% set auth_page = request.endpoint in ('auth.login', 'auth.admin_login', 'auth.supplier_login', 'auth.register') %}
+{% set supplier_page = config.PORTAL == 'supplier' or request.blueprint == 'supplier' or request.endpoint == 'auth.supplier_login' %}
+{% set admin_page = config.PORTAL == 'admin' or request.blueprint == 'admin' or request.endpoint == 'auth.admin_login' %}
+<body class="{{ 'admin-portal' if admin_page else 'supplier-portal' if supplier_page else 'customer-portal' }}{% if auth_page %} auth-page{% endif %}">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+    <div class="top">
+        {% if not auth_page %}<button type="button" class="menu-toggle" aria-controls="portal-menu" aria-expanded="false" aria-label="Open left menu">☰</button>{% endif %}
+        <a class="brand" href="{{ url_for(portal_home) }}"><span class="brand-mark" aria-hidden="true">⚄</span>playroom.</a>
+        {% if admin_page %}<span class="staff-role">Admin portal</span>{% elif supplier_page %}<span class="staff-role">Supplier portal</span>{% endif %}
+        {% if not auth_page and not (supplier_page or admin_page) %}
+        <nav class="store-nav" aria-label="Store">
+            <a href="{{ url_for('shop.landing') }}" {% if request.endpoint == 'shop.landing' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}>Shop</a>
+            <a href="{{ url_for('shop.landing') }}#shop-categories">Collections</a>
+            <a href="{{ url_for('shop.landing') }}#game-finder">Find a game</a>
+        </nav>
+        <form class="search" action="{{ url_for('shop.home') }}">
+            <label class="sr" for="nav-search">Search games</label>
+            <input id="nav-search" type="search" name="q" placeholder="Search games · ابحث عن لعبة" value="{{ request.args.get('q','') }}" maxlength="100">
+            <button aria-label="Search games"><span aria-hidden="true" class="search-mark"></span></button>
+        </form>
+        <nav class="account-nav" aria-label="Account">
+            {% if g.user %}
+                {% if g.user.role=='CUSTOMER' %}
+                    <a class="cart-link" href="{{ url_for('shop.cart') }}">Cart <span>{{ g.cart_count }}</span></a>
+                    <a href="{{ url_for('shop.orders') }}">Orders</a><a href="{{ url_for('shop.wishlist') }}">♡ Wishlist</a>
+                {% endif %}
+                <details class="account-menu">
+                    <summary>Account</summary>
+                    <div>
+                        <a href="{{ url_for('auth.profile') }}">Profile</a>
+                        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="link">Sign out</button></form>
+                    </div>
+                </details>
+            {% else %}
+                <a class="guest-wishlist" href="{{ url_for('shop.wishlist') }}" aria-label="Wishlist">♡</a><a class="guest-cart" href="{{ url_for('shop.cart') }}" aria-label="Cart">Cart</a><a class="sign-in-link" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+        {% if not auth_page and admin_page and g.user and g.user.role == 'ADMIN' %}
+        <nav class="account-nav" aria-label="Admin account">
+            <a href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>
+            <a href="{{ url_for('admin.supplies') }}">Supplier orders</a>
+            <a href="{{ url_for('admin.products') }}">Products</a>
+            <a href="{{ url_for('admin.inventory') }}">Inventory</a>
+            <a href="{{ url_for('auth.profile') }}">Profile</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button type="submit" class="light staff-sign-out">Sign out</button>
+            </form>
+        </nav>
+        {% endif %}
+        {% if not auth_page and supplier_page and g.user and g.user.role == 'SUPPLIER' %}
+        <nav class="account-nav" aria-label="Supplier account">
+            <a href="{{ url_for('supplier.portal') }}">Supplier portal</a>
+            <a href="{{ url_for('supplier.portal') }}#orders">Order queue</a>
+            <a href="{{ url_for('supplier.portal') }}#items">My items</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button type="submit" class="light staff-sign-out">Sign out</button>
+            </form>
+        </nav>
+        {% endif %}
+        <button class="theme-toggle" type="button" aria-pressed="false" hidden>
+            <span class="theme-moon" aria-hidden="true">☾</span><span class="theme-sun" aria-hidden="true">☀</span>Dark mode
+        </button>
+    </div>
+</header>
+{% if not auth_page %}
+<div class="menu-shade" hidden></div><aside class="portal-menu" id="portal-menu" hidden aria-label="Navigation menu">
+<div class="bar"><strong>playroom.</strong><button type="button" class="menu-close" aria-label="Close menu">×</button></div>
+{% if admin_page and g.user and g.user.role=='ADMIN' %}
+<div class="staff-menu-group"><p>Workspace</p>
+{% for endpoint,label,icon in [('admin.dashboard','Dashboard','▥'),('admin.products','Products & review','▦'),('admin.inventory','Inventory','▣'),('admin.categories','Categories','◫'),('admin.brands','Brands','◇')] %}
+<a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</a>{% endfor %}</div>
+<div class="staff-menu-group"><p>Operations</p>{% for endpoint,label,icon in [('admin.suppliers','Suppliers','♙'),('admin.supplies','Supplier orders','↻'),('admin.promos','Promo codes','%'),('auth.profile','Profile','◎')] %}
+<a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</a>{% endfor %}<a href="{{ url_for('admin.dashboard') }}#reports"><span aria-hidden="true">↗</span>Reports</a><a href="{{ url_for('admin.dashboard') }}#customer-orders"><span aria-hidden="true">▤</span>Customer orders</a></div>
+{% elif supplier_page and g.user and g.user.role=='SUPPLIER' %}
+<div class="staff-menu-group"><p>Workspace</p><a href="{{ url_for('supplier.portal') }}"><span aria-hidden="true">▥</span>Dashboard</a><a href="{{ url_for('supplier.portal') }}#items"><span aria-hidden="true">▦</span>Assigned products</a><a href="{{ url_for('supplier.new_item') }}" {% if request.endpoint=='supplier.new_item' %}aria-current="page"{% endif %}><span aria-hidden="true">+</span>Submit product</a><a href="{{ url_for('supplier.portal') }}#orders"><span aria-hidden="true">↻</span>Restocking requests</a><a href="{{ url_for('auth.profile') }}"><span aria-hidden="true">◎</span>Profile</a></div>
+{% elif not (admin_page or supplier_page) %}<a href="{{ url_for('shop.landing') }}">Home</a><a href="{{ url_for('shop.home') }}">Shop all games</a><a href="{{ url_for('shop.landing') }}#shop-categories">Collections</a><a href="{{ url_for('shop.landing') }}#game-finder">Game finder</a>{% if g.user %}<a href="{{ url_for('shop.wishlist') }}">Wishlist</a><a href="{{ url_for('shop.cart') }}">Cart</a><a href="{{ url_for('shop.orders') }}">Orders</a>{% else %}<a href="{{ url_for('auth.login') }}">Sign in</a>{% endif %}
+{% endif %}</aside>{% endif %}
+<main id="content">
+    {% for message in get_flashed_messages() %}<p class="toast" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+</main>
+{% if not auth_page and not (admin_page or supplier_page) %}
+<footer class="site-footer">
+    <a class="brand" href="{{ url_for('shop.landing') }}"><span class="brand-mark" aria-hidden="true">⚄</span>playroom.</a>
+    <span>Alexandria, Egypt · Demo storefront</span>
+    <a href="{{ url_for('shop.home') }}">Back to shop ↑</a>
+</footer>
+<nav class="mobile-shop-nav" aria-label="Mobile shop navigation">
+    <a href="{{ url_for('shop.landing') }}" {% if request.endpoint == 'shop.landing' %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span>Home</a>
+    <a href="{{ url_for('shop.home') }}" {% if request.endpoint == 'shop.home' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span>Shop</a>
+    <a href="{{ url_for('shop.landing') }}#game-finder"><span aria-hidden="true">⚄</span>Find</a>
+    <a href="{{ url_for('shop.wishlist') }}"><span aria-hidden="true">♡</span>Wishlist</a>
+    <a href="{{ url_for('shop.cart') }}" {% if request.endpoint == 'shop.cart' %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span>Cart{% if g.user and g.user.role=='CUSTOMER' %} ({{ g.cart_count }}){% endif %}</a>
+</nav>
+{% endif %}
+</body>
+</html>

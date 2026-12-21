@@ -1,0 +1,19 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro image(product) %}{% if product.image_path %}<img class="box" src="{{ url_for('static',filename='images/products/' ~ product.image_path) }}" alt="{{ product.product_name }} product photo" loading="lazy" decoding="async" data-fallback>{% else %}<div class="box fallback neutral-art"><span class="neutral-icon" aria-hidden="true">▧</span><span>Photo unavailable</span></div>{% endif %}{% endmacro %}
+{% macro meta(p) %}<div class="meta">{% if p.min_players %}<span>{{ p.min_players }}–{{ p.max_players }} players</span>{% endif %}{% if p.min_age %}<span>Ages {{ p.min_age }}+</span>{% endif %}{% if p.play_time %}<span>{{ p.play_time }} min</span>{% endif %}</div>{% endmacro %}
+{% macro add(p, choose_quantity=false) %}
+{% if not p.price %}<button disabled>Price pending</button>
+{% elif not p.stock_quantity %}
+    <button disabled>Out of stock</button>
+{% elif g.user and g.user.role=='CUSTOMER' %}
+    <form class="buy-form" method="post" action="{{ url_for('shop.cart') }}">
+        {{ csrf() }}
+        <input type="hidden" name="action" value="add"><input type="hidden" name="product_id" value="{{ p.product_id }}">
+        {% if choose_quantity %}<label>Quantity<input name="quantity" type="number" placeholder="1" min="1" max="{{ p.stock_quantity }}" value="1" required></label>
+        {% else %}<input type="hidden" name="quantity" value="1">{% endif %}
+        <button>Add to cart</button>
+    </form>
+{% elif not g.user %}
+    <a class="button" href="{{ url_for('auth.login') }}">Sign in to buy</a>
+{% endif %}
+{% endmacro %}
