@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import module_header, order_pipeline, empty with context %}
+{% block content %}
+{{ module_header(title,'orders','Review the items and respond to the store’s purchase request.',url_for('supplier.portal')+'#orders','Order queue') }}
+<section class="panel staff-data-panel">
+    {% set state = 'Received' if order.received_date else 'Denied' if order.denied_at else 'Approved' if order.approved_at else 'Awaiting approval' %}
+    {{ order_pipeline(state) }}
+    <dl class="staff-details">
+        <dt>Requested</dt><dd>{{ order.order_date }}</dd>
+        <dt>Status</dt><dd><span class="staff-status" data-state="{{ state|lower }}">{{ state }}</span></dd>
+        {% if order.approved_at %}<dt>{{ 'Original approval' if order.denied_at else 'Approved' }}</dt><dd>{{ order.approved_at }}</dd>{% endif %}
+        {% if order.denied_at %}<dt>Denied</dt><dd>{{ order.denied_at }}</dd>{% endif %}
+        {% if order.received_date %}<dt>Received</dt><dd>{{ order.received_date }}</dd>{% endif %}
+    </dl>
+    {% if items %}
+    <div class="bar staff-results-heading staff-section-art art-orders"><h2>Requested items</h2><span class="staff-record-chip">{{ items|length }} lines</span></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Wholesale price</th><th scope="col">Line total</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_cost|egp }}</td><td>{{ item.line_total|egp }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div><div class="staff-order-total"><span>Order total</span><strong>{{ items|sum(attribute="line_total")|egp }}</strong></div>
+    {% else %}<p>This order has no items.</p>{% endif %}
+    {% if not (order.denied_at or order.received_date) %}
+    <div class="inline">
+        {% if items and not order.approved_at %}
+        <form method="post" action="{{ url_for('supplier.approve_order', order_id=order.supplier_order_id) }}">{{ csrf() }}<button>Approve order</button></form>
+        {% endif %}
+        <form method="post" action="{{ url_for('supplier.deny_order', order_id=order.supplier_order_id) }}" data-confirm="Deny this order? The store will see it as denied.">
+            {{ csrf() }}
+            <button class="button light">{{ 'Withdraw approval' if order.approved_at else 'Deny order' }}</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

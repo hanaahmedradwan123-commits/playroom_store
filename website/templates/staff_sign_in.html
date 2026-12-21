@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf with context %}
+{% block content %}
+<div class="staff-login-layout"><div class="staff-login-art staff-login-{{ role|lower }}" aria-hidden="true"><div class="staff-login-die">⚄</div></div>
+<section class="panel narrow staff-sign-in {{ role|lower }}" aria-labelledby="staff-heading">
+    <h1 id="staff-heading">{{ title }}</h1>
+    {% if role == 'ADMIN' %}
+    <p>Use your admin account to open the admin dashboard.</p>
+    {% else %}
+    <p>Use your supplier account to review purchase orders and manage listings.</p>
+    {% endif %}
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        {{ csrf() }}
+        <label for="email">Email address
+            <input id="email" type="email" name="email" placeholder="e.g. name@example.com" autocomplete="username" maxlength="100" value="{{ login_email or '' }}" required>
+        </label>
+        <label for="password">Password
+            <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" maxlength="128" required>
+        </label>
+        <button type="submit">Sign in</button>
+    </form>
+</section></div>
+{% endblock %}

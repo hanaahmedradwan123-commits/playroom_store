@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf with context %}{% from 'staff_components.html' import thumbnail,table_search,empty,illustrated_link,dashboard_metric,dashboard_ring with context %}
+{% block content %}
+<section class="staff-hero staff-hero-supplier" aria-labelledby="supplier-title">
+    <div class="staff-hero-copy"><p class="staff-kicker">Playroom · Supplier</p><h1 id="supplier-title">Supplier workspace<span>.</span></h1><p class="staff-company">{{ company.supplier_name }}</p><p>Manage your assigned games and store purchase orders.</p>
+    {% if g.supplier_companies|length > 1 %}
+    <form class="inline" method="post" action="{{ url_for('supplier.switch_company') }}">
+        {{ csrf() }}
+        <label for="supplier-company">Manage supplier
+            <select id="supplier-company" name="supplier_id">
+                {% for company_option in g.supplier_companies %}
+                <option value="{{ company_option.supplier_id }}"{% if company_option.supplier_id == company.supplier_id %} selected{% endif %}>{{ company_option.supplier_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button>Switch supplier</button>
+    </form>
+    {% endif %}
+    <div class="inline"><a class="button" href="{{ url_for('supplier.new_item') }}">Submit a game →</a><a class="button light" href="#orders">Order queue</a></div></div>
+    <div class="staff-hero-art" aria-hidden="true"><span class="staff-hero-token">⚁</span></div>
+</section>
+<div class="stats staff-stats supplier-stats" aria-label="Assigned supplier overview">
+    {{ dashboard_metric('#items','Assigned games',items|length,'catalog','1') }}
+    {{ dashboard_metric('#orders','Awaiting approval',order_states['Awaiting approval'],'review','2') }}
+    {{ dashboard_metric('#orders','Approved orders',order_states['Approved'],'approved','3') }}
+    {{ dashboard_metric('#items','Products pending review',approval_states['PENDING'],'promos','4') }}
+    {{ dashboard_metric('#items','Known supplier units',units_known,'inventory','5') }}
+</div>
+<nav class="staff-navigation-grid staff-quick-links" aria-label="Supplier modules">
+{{ illustrated_link(url_for('supplier.new_item'), 'Submit a game', 'categories') }}
+{{ illustrated_link('#items', 'Assigned games', 'catalog') }}
+{{ illustrated_link('#orders', 'Order queue', 'orders') }}
+{{ illustrated_link(url_for('auth.profile'), 'Profile', 'suppliers') }}
+</nav>
+<div class="dashboard-charts staff-charts supplier-charts">
+    <section class="panel staff-chart analytics-pipeline"><div class="bar dashboard-chart-head"><h2>Purchase order pipeline</h2><a href="#orders">View queue ↗</a></div>
+    <div class="dashboard-pipeline" aria-label="Order status totals">
+    {% for label,n in order_states.items() %}<div class="pipeline-step order-{{ label|lower|replace(' ','-') }}"><span class="pipeline-symbol" aria-hidden="true">{{ {'Awaiting approval':'◷','Approved':'✓','Received':'▣','Denied':'×'}[label] }}</span><strong>{{ n }}</strong><span>{{ label }}</span></div>{% endfor %}
+    </div>
+    <div class="dashboard-pipeline-track" aria-hidden="true">{% for label,n in order_states.items() %}{% if n %}<span class="order-{{ label|lower|replace(' ','-') }}" style="flex:{{ n }}"></span>{% endif %}{% endfor %}</div>
+    <p class="chart-note">{{ orders|length }} total purchase orders for this supplier.</p></section>
+    <section class="panel staff-chart analytics-approval"><div class="bar dashboard-chart-head"><h2>Product approvals</h2><a href="#items">View items ↗</a></div>
+    {{ dashboard_ring(approval_states.items(), items|length, 'Games', {'APPROVED':'#70b593','PENDING':'#e8aa42','REJECTED':'#da6c91'}) }}
+    <div class="stock-coverage"><strong>{{ stock_known }} / {{ items|length }} games</strong><span>with known supplier stock</span><div class="chart-track" aria-hidden="true"><i style="--chart-width:{{ (stock_known/(items|length or 1)*100)|round }}%"></i></div></div>
+    <p class="chart-note">Supplier quantity is separate from Playroom stock. Unknown quantities are not included in known units.</p></section>
+</div>
+<section class="panel staff-data-panel" id="orders">
+    <div class="bar staff-results-heading staff-section-art art-orders"><h2>Order queue</h2><span class="staff-record-chip">{{ orders|length }} orders</span></div>
+    {% if orders %}
+    {{ table_search("supplier-orders","Search orders") }}<div class="table-wrap"><table id="supplier-orders">
+        <thead><tr><th scope="col">Order</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><a class="staff-row-action" href="{{ url_for('supplier.purchase_order', order_id=order.supplier_order_id) }}">#{{ order.supplier_order_id }}</a></td>
+            <td>{{ order.order_date }}</td>
+            {% set state = 'Received' if order.received_date else 'Denied' if order.denied_at else 'Approved' if order.approved_at else 'Awaiting approval' %}<td><span class="staff-status" data-state="{{ state|lower }}">{{ state }}</span></td>
+            <td>
+                {% if not (order.approved_at or order.denied_at or order.received_date) %}
+                <form method="post" action="{{ url_for('supplier.deny_order', order_id=order.supplier_order_id) }}" data-confirm="Deny this order? The store will see it as denied.">
+                    {{ csrf() }}
+                    <button class="button light" aria-label="Deny order #{{ order.supplier_order_id }}">Deny</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}{{ empty('You have no purchase orders yet.') }}{% endif %}
+</section>
+<section class="panel staff-data-panel" id="items">
+    <div class="bar staff-section-art art-catalog">
+        <h2>My items</h2>
+        <a class="button" href="{{ url_for('supplier.new_item') }}">Submit product</a>
+    </div>
+    {% if items %}
+    {{ table_search("supplier-items","Search assigned games or SKU") }}<div class="table-wrap"><table id="supplier-items">
+        <thead><tr><th scope="col">Item</th><th scope="col">Wholesale price</th><th scope="col">Supplier stock</th><th scope="col">Playroom stock</th><th scope="col">Approval</th><th scope="col">Availability</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+            <td><div class="staff-product-cell">{{ thumbnail(item.product_name,item.image_path) }}<div><strong>{{ item.product_name }}</strong><br><small>{{ item.sku or "—" }}</small></div></div></td>
+            <td>{{ item.unit_cost|egp if item.unit_cost is not none else 'Demo estimate' }}</td>
+            <td>{{ item.supplier_stock if item.supplier_stock is not none else 'Unknown' }}<br><small>{{ item.reserved }} reserved · {{ [0, item.supplier_stock - item.reserved]|max if item.supplier_stock is not none else 'Unknown' }} available</small></td><td>{{ item.stock_quantity }}</td><td><span class="staff-status" data-state="{{ item.approval_status|lower }}">{{ item.approval_status|title }}</span></td>{% set availability = 'Removed' if not item.is_available else 'Hidden by store' if not item.is_active else 'Available to order' %}<td><span class="staff-status" data-state="{{ availability|lower }}">{{ availability }}</span></td>
+            <td>
+                <div class="inline">
+                    <a class="staff-row-action" href="{{ url_for('supplier.item_price', product_id=item.product_id) }}">Change price</a><a class="staff-row-action" href="{{ url_for('supplier.item_stock', product_id=item.product_id) }}">Update supplier stock</a>
+                    <form method="post" action="{{ url_for('supplier.item_availability', product_id=item.product_id) }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="active_supplier_id" value="{{ company.supplier_id }}">
+                        <input type="hidden" name="available" value="{{ 0 if item.is_available else 1 }}">
+                        <button class="button light">{{ 'Remove' if item.is_available else 'Restore' }}</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}{{ empty('Add your first item for administrator review.') }}{% endif %}
+</section>
+{% endblock %}
