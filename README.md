@@ -1,19 +1,60 @@
-# BoardGame Haven
+# 🎲 Playroom | BoardGame Haven
 
-Alexandria National University · Faculty of Engineering · Introduction to Database Systems · Fall 2026
+<div align="center">
+  <img src="website/static/images/playroom-living-hero.jpg" alt="Playroom storefront hero artwork" width="100%" />
 
-BoardGame Haven is an academic shop for board games. Customers browse, manage a persistent cart and pay with a simulated payment. Administrators maintain the catalogue, receive supplier orders and view sales reports. Suppliers manage listings and respond to purchase orders. The three sites share one MySQL database and each has its own sign-in session.
+  <h3>Play together. Shop smarter. Manage everything in one place.</h3>
+  <p><strong>Alexandria National University</strong> · Faculty of Engineering · Introduction to Database Systems · Fall 2026</p>
+  <p>
+    <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+    <img alt="Flask" src="https://img.shields.io/badge/Flask-182C3C?style=for-the-badge&logo=flask&logoColor=white" />
+    <img alt="MySQL" src="https://img.shields.io/badge/MySQL-F59E0B?style=for-the-badge&logo=mysql&logoColor=white" />
+    <img alt="Three connected portals" src="https://img.shields.io/badge/3%20Connected%20Portals-8B5CF6?style=for-the-badge" />
+  </p>
+  <p><a href="#-our-team">Our Team</a> · <a href="#-three-connected-portals">Portals</a> · <a href="#run-locally-on-windows">Getting Started</a> · <a href="#run-tests">Testing</a></p>
+</div>
 
-**Group ID** [GROUP ID]
+## 🧩 About the project
 
-| Team member | Student ID | Primary responsibility |
+**Playroom (BoardGame Haven)** is an academic e-commerce platform for physical board and card games, including a shared Egyptian-market catalog. Customers browse games, manage their carts and wishlists, and complete simulated checkout. Administrators manage the store's products, stock, suppliers and reports. Suppliers manage listings and respond to purchase orders. All three portals share a single MySQL database, with separate sign-in sessions.
+
+## 🎨 Inside the Playroom storefront
+
+<table>
+  <tr>
+    <td width="50%"><img src="website/static/images/playroom-collections-atlas.jpg" alt="Playroom website collections artwork" width="100%" /></td>
+    <td width="50%"><img src="website/static/images/playroom-mood-grid.jpg" alt="Playroom website mood-based browsing artwork" width="100%" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Explore the collections</strong></td>
+    <td align="center"><strong>Find your game-night mood</strong></td>
+  </tr>
+</table>
+
+*Original visual assets from the Playroom website, stored in this repository.*
+
+## 🛍️ Three connected portals
+
+| Portal | What you can do | Local entry point |
 | --- | --- | --- |
-| [Member 1] | [ID] | Database design, SQL and integrity tests |
-| [Member 2] | [ID] | Admin workflows and reports |
-| [Member 3] | [ID] | Customer workflows and checkout |
-| [Member 4] | [ID] | Frontend, integration and screenshots |
+| 🟣 **Customer Website** | Browse categories and products, build a wishlist and cart, apply promo codes and place orders | [Open shop](http://127.0.0.1:5101/) |
+| 🟠 **Admin Dashboard** | Manage inventory and suppliers, create purchase orders and track sales | [Open admin](http://127.0.0.1:5102/admin/login) |
+| 🟢 **Supplier Dashboard** | Manage listings and wholesale prices; approve or deny purchase orders | [Open supplier](http://127.0.0.1:5103/supplier/login) |
 
-The roles are planned assignments. Record each person's actual work after team review. AI assistance was used to generate and test the draft under the instructor authorization reported by the project requester. Each member should review the work and be ready to explain it.
+**One shared database:** Supplier approvals and stock receipts update the inventory used by customer checkout. See the [database design](docs/design.md), [ERD](docs/erd/conceptual_erd.svg) and [relational schema](docs/erd/relational_schema_diagram.svg).
+
+## 👥 Our team
+
+| Team member | Student ID | Assigned project component | GitHub |
+| --- | --- | --- | --- |
+| **Hana Ahmed** | 2304081 | Backend, integration, setup and testing | [@hanaahmedradwan123-commits](https://github.com/hanaahmedradwan123-commits) |
+| **Bouthina Mohamed** | 2304065 | Database design, SQL, ERD and migrations | [@bosywahab818-a11y](https://github.com/bosywahab818-a11y) |
+| **Jana Bassem** | 2304066 | Admin and supplier dashboards | [@janabassem99](https://github.com/janabassem99) |
+| **Farida Mohamed** | 2304245 | Customer website and product catalog | [@farida596](https://github.com/farida596) |
+
+AI assistance was used to generate and test the draft under the instructor authorization reported by the project requester. The team reviews each assigned component and records actual contributions in its commit history.
+
+---
 
 ## Run locally on Windows
 
