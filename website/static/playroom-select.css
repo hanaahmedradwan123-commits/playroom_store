@@ -1,0 +1,61 @@
+/* One Playroom picker for all three portals. The dialog's top layer keeps the
+   menu outside clipped filters, cards, and responsive data tables. */
+.playroom-select-wrap{display:block;width:100%;min-width:0;max-width:100%;position:relative}
+body .playroom-select-wrap .playroom-select-trigger{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;max-width:100%;min-height:46px;
+    padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,var(--paper));color:var(--ink);
+    font:inherit;font-size:1rem;font-weight:600;text-align:left;line-height:1.3;box-shadow:none;transform:none;filter:none;
+    transition:background .18s,border-color .18s,box-shadow .18s;white-space:normal
+}
+body .playroom-select-wrap .playroom-select-trigger:hover{background:var(--pink-wash);color:var(--ink);border-color:var(--raspberry);transform:none;filter:none}
+body .playroom-select-wrap .playroom-select-trigger:focus-visible,body .playroom-select-wrap .playroom-select-trigger[aria-expanded=true]{outline:2px solid var(--raspberry);outline-offset:2px}
+body .playroom-select-wrap .playroom-select-trigger[aria-invalid=true]{border-color:var(--raspberry)}
+body .playroom-select-wrap .playroom-select-trigger:disabled{opacity:.65;cursor:not-allowed}
+.picker-value{min-width:0;overflow-wrap:anywhere}
+.picker-placeholder .picker-value{font-weight:500;color:var(--muted)}
+.picker-chevron{flex:0 0 9px;width:9px;height:9px;border-right:2px solid var(--raspberry);border-bottom:2px solid var(--raspberry);transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+[aria-expanded=true] .picker-chevron{transform:rotate(225deg) translate(-2px,-2px)}
+.picker-validation{color:var(--raspberry);margin-top:5px;font-weight:650;display:block}
+.playroom-picker[hidden],.playroom-picker [hidden],.picker-validation[hidden]{display:none!important}
+dialog.playroom-picker{
+    position:fixed;inset:auto;margin:0;left:var(--picker-left,12px);top:var(--picker-top,12px);
+    width:var(--picker-width,320px);max-width:calc(100vw - 24px);max-height:var(--picker-height,440px);
+    padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface,var(--paper));color:var(--ink);
+    font-family:var(--font-family);box-shadow:0 15px 45px #24122938;overflow:hidden
+}
+dialog.playroom-picker[open]{display:flex;flex-direction:column;animation:picker-show .18s ease-out}
+dialog.playroom-picker::backdrop{background:#240c251f}
+@media(min-width:761px){dialog.playroom-picker.picker-centered{top:12px;bottom:12px;left:var(--picker-left,12px);margin-block:auto;max-height:calc(100dvh - 24px)}}
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px 10px;background:var(--pink-wash);border-bottom:1px solid var(--line);flex:none}
+.playroom-picker .picker-head h2{color:var(--ink);font-size:1.12rem;font-weight:850;line-height:1.15;margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.picker-caption{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+body .playroom-picker .picker-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;min-height:44px;border-radius:50%;background:var(--surface,var(--paper));color:var(--raspberry);border:1px solid var(--line);font-size:1.6rem;line-height:1;box-shadow:none}
+.picker-search-wrap{padding:10px 12px 4px;flex:none}
+body .playroom-picker .picker-search{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink)}
+.picker-options{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:8px;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+body .playroom-picker .picker-option{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:46px;width:100%;
+    margin:0;padding:10px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);box-shadow:none;
+    font:inherit;font-weight:550;font-size:1rem;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transform:none;filter:none
+}
+body .playroom-picker label.picker-option{justify-content:flex-start}
+body .playroom-picker .picker-option:hover,body .playroom-picker .picker-option:focus-visible{background:var(--lavender-wash);color:var(--ink);outline-offset:-3px;transform:none;filter:none}
+body .playroom-picker .picker-option[aria-pressed=true],body .playroom-picker .picker-option:has(input:checked){background:var(--pink-wash);border-color:var(--line);font-weight:750}
+body .playroom-picker .picker-option:disabled{opacity:.45;cursor:not-allowed}
+.picker-mark{flex:none;font-weight:900;color:var(--raspberry)}
+body .playroom-picker .picker-option input[type=checkbox]{appearance:auto;width:21px;height:21px;min-height:0;padding:0;flex:none;accent-color:var(--raspberry);margin:0}
+.picker-empty{padding:12px;margin:0;color:var(--muted)}
+.picker-footer{border-top:1px solid var(--line);padding:10px 12px;flex:none}
+body .playroom-picker .picker-done{display:block;width:100%;min-height:46px;border-radius:12px;background:var(--raspberry);color:var(--paper);font-weight:750}
+@keyframes picker-show{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+    dialog.playroom-picker{inset:auto 0 0;top:auto;left:0;width:100%;max-width:100%;max-height:min(80dvh,620px);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+    dialog.playroom-picker::backdrop{background:#240c2566}
+    .picker-head{padding:15px 17px 12px}.picker-options{padding:10px 12px}
+    body .playroom-picker .picker-option{min-height:50px}
+    body .playroom-select-wrap .playroom-select-trigger{min-height:48px;font-size:16px}
+    @keyframes picker-show{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){dialog.playroom-picker[open]{animation:none}.playroom-select-trigger,.picker-chevron{transition:none!important}}
+
+@media(max-height:440px){dialog.playroom-picker .picker-head{padding:7px 12px}.picker-caption{display:none}.picker-search-wrap{padding:5px 8px 2px}.picker-options{padding:4px 8px}.picker-footer{padding:5px 8px}dialog.playroom-picker{max-height:calc(100dvh - 12px)}}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf with context %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('shop.cart') }}">← Back to cart</a>
+<h1>Checkout</h1>
+<form method="post" class="checkout-layout">
+    {{ csrf() }}
+    <input type="hidden" name="reviewed_total" value="{{ total }}">
+    <input type="hidden" name="reviewed_code" value="{{ code or '' }}">
+    <input type="hidden" name="reviewed_promo_id" value="{{ reviewed_promo_id }}">
+    {% if checkout_error %}<p class="alert checkout-error" role="alert">{{ checkout_error }}{% if blocked %} <a href="{{ url_for('shop.cart') }}">Update cart</a>{% endif %}</p>{% endif %}
+    <section class="panel checkout-delivery" aria-labelledby="delivery-heading">
+        <h2 id="delivery-heading">Delivery details</h2>
+        <label>Shipping address<textarea name="shipping_address" placeholder="e.g. 12 Example St, Building 3, Alexandria" maxlength="255" required>{{ shipping or '' }}</textarea></label>
+        <details class="filter-group" {% if code %}open{% endif %}>
+            <summary>Have a promo code?</summary>
+            <label>Promo code (optional)<input name="promo_code" placeholder="e.g. PLAY10" maxlength="30" value="{{ code or '' }}" {% if promo_invalid %}aria-invalid="true" aria-describedby="promo-error"{% endif %}>{% if promo_invalid %}<small class="field-error" id="promo-error">{{ checkout_error }}</small>{% endif %}</label>
+            <button name="action" value="review" class="light">Review total</button>
+        </details>
+    </section>
+    <section class="panel checkout-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Order summary</h2>
+        <ul class="checkout-items">
+            {% for item in items %}<li><span>{{ item.quantity }} × {{ item.product_name }}</span> <b>{{ (item.quantity*item.price)|egp if item.price is not none else "Price pending" }}</b></li>{% endfor %}
+        </ul>
+        <dl><dt>Subtotal</dt><dd>{{ subtotal|egp }}</dd><dt>Discount ({{ percent }}%)</dt><dd>{{ discount|egp }}</dd><dt><strong>Total</strong></dt><dd><strong>{{ total|egp }}</strong></dd></dl>
+        <p>Payment is simulated. No card information is required.</p>
+        <button name="action" value="pay" {% if blocked or promo_invalid %}disabled{% endif %}>Place order</button>
+    </section>
+</form>
+{% endblock %}

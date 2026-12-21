@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<section class="panel narrow"><h1>{{ title }}</h1><p>Order #{{ order.order_id }} · {{ order.order_date }}</p><p>Ship to {{ order.shipping_address }}</p>
+<ul>{% for item in items %}<li>{{ item.quantity }} × {{ item.purchased_name }} at {{ item.price|egp }}</li>{% endfor %}</ul>
+<dl>
+    <dt>Order status</dt><dd>{{ order.order_status|title }}</dd>
+    <dt>Subtotal</dt><dd>{{ subtotal|egp }}</dd>
+    <dt>Discount {{ order.applied_code or '' }}</dt><dd>{{ order.applied_discount_percent }}%</dd>
+    <dt>Payment status</dt><dd>{{ (order.payment_status or 'Not recorded')|title }}</dd>
+    <dt>Paid</dt><dd>{{ order.amount|egp if order.payment_status == 'PAID' else '—' }}</dd>
+    {% if order.payment_method %}<dt>Payment</dt><dd>{{ order.payment_method|title }} · {{ order.payment_date }}</dd>{% endif %}
+</dl><a href="{{ url_for('shop.orders') }}">View order history</a></section>{% endblock %}
