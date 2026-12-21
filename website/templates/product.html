@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'macros.html' import image,meta,add with context %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('shop.home') }}">← Back to shop</a>
+<article class="panel detail">
+    <div class="detail-art">{{ image(product) }}</div>
+    <div class="detail-copy">
+        <a class="eyebrow" href="{{ url_for('shop.home',category=product.category_id) }}">{{ product.category_name }}</a>
+        <h1>{{ product.product_name }}</h1>
+        {% if product.arabic_name %}<p lang="ar" dir="auto" class="arabic-title">{{ product.arabic_name }}</p>{% endif %}<p class="product-description">{{ product.description }}</p>
+        <dl class="product-facts"><dt>SKU</dt><dd>{{ product.sku or 'Not assigned' }}</dd><dt>Brand</dt><dd>{{ product.brand_name or 'Unverified' }}</dd><dt>Language</dt><dd>{{ product.game_language or 'Unverified' }}</dd><dt>Difficulty</dt><dd>{{ product.difficulty or 'Unverified' }}</dd></dl>
+        {% if tags %}<div class="chips">{% for tag in tags %}<span>{{ tag.category_name }}</span>{% endfor %}</div>{% endif %}
+        {% if product.gameplay_instructions %}<h2>How to play</h2><p>{{ product.gameplay_instructions }}</p>{% endif %}
+        {{ meta(product) }}
+        <p class="price">{{ product.price|egp }}</p>
+        {% if product.source_note and "[DEMO INVENTORY V1]" in product.source_note %}<small>Demonstration inventory — not verified market stock.</small>{% endif %}<p class="stock">{{ ('Only ' ~ product.stock_quantity ~ ' left in stock — hurry, order soon!') if product.price and product.stock_quantity and product.stock_quantity<=5 else 'In stock' if product.stock_quantity and product.price else 'Out of stock' if not product.stock_quantity else 'Price pending' }}</p>
+        {% if product.image_path and product.image_path.startswith("market-") %}<p class="catalog-provenance">Product photo from a published game listing; local reference, reuse rights not verified.</p>{% endif %}
+        {% if product.data_origin=='MARKET_VERIFIED' %}<p class="catalog-provenance">Market listing information; Playroom stock is separate. {% if product.source_url %}<a href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">View research source</a>{% endif %}</p>{% endif %}
+        {% if g.user and g.user.role=='CUSTOMER' %}<form method="post" action="{{ url_for('shop.wishlist') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="product_id" value="{{ product.product_id }}"><input type="hidden" name="action" value="{{ 'remove' if saved else 'add' }}"><input type="hidden" name="return_to" value="product"><button class="light">{{ 'Remove from wishlist' if saved else 'Save to wishlist ♡' }}</button></form>{% endif %}
+        {{ add(product, choose_quantity=true) }}
+    </div>
+</article>
+{% if related %}<section class="home-section"><h2>You might also like</h2><div class="cards">{% for p in related %}<article class="panel card"><a class="art" href="{{ url_for('shop.product',product_id=p.product_id) }}">{{ image(p) }}</a><h3><a href="{{ url_for('shop.product',product_id=p.product_id) }}">{{ p.product_name }}</a></h3>{{ meta(p) }}<p>{{ p.price|egp }}</p><p class="stock">{{ ('Only ' ~ p.stock_quantity ~ ' left in stock — hurry, order soon!') if p.stock_quantity and p.stock_quantity<=5 and p.price else 'In stock' if p.stock_quantity and p.price else 'Out of stock' if not p.stock_quantity else 'Price pending' }}</p>{{ add(p) }}</article>{% endfor %}</div></section>{% endif %}
+{% endblock %}

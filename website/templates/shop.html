@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import image,meta,add with context %}
+
+{% macro filters() %}
+<details class="filters panel" open>
+    <summary>Filters</summary>
+    {% if filter_error %}<p class="alert" role="alert">{{ filter_error }}</p>{% endif %}
+    <form action="{{ url_for('shop.home') }}" method="get" data-validate>
+        <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
+        <label>Category
+            <select name="category">
+                <option value="">All categories</option>
+                {% for c in categories %}<option value="{{ c.category_id }}" {% if request.args.get('category')==c.category_id|string %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Sort
+            <select name="sort">
+                {% for k,v in [('', 'Featured'),('popular','Best sellers'),('new','New arrivals'),('price','Lowest price'),('price_desc','Highest price'),('name','Name A–Z')] %}
+                <option value="{{ k }}" {% if request.args.get('sort','')==k %}selected{% endif %}>{{ v }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <details class="filter-group" {% if request.args.get('players') or request.args.get('age') or request.args.get('duration') %}open{% endif %}>
+            <summary>Players, age &amp; play time</summary>
+            {% for name,label in [('players','Players'),('age','Age of youngest player'),('duration','Maximum play time (min)')] %}
+            <label>{{ label }}<input type="number" min="1" step="1" name="{{ name }}" placeholder="{{ {'players':'e.g. 4','age':'e.g. 8','duration':'e.g. 30','min_price':'e.g. 100','max_price':'e.g. 500'}[name] }}" value="{{ request.args.get(name,'') }}"></label>
+            {% endfor %}
+        </details>
+        <details class="filter-group" {% if request.args.get('min_price') or request.args.get('max_price') %}open{% endif %}>
+            <summary>Price range</summary>
+            {% for name,label in [('min_price','Minimum price (EGP)'),('max_price','Maximum price (EGP)')] %}
+            <label>{{ label }}<input type="number" min="0" max="99999999.99" step="0.01" name="{{ name }}" placeholder="{{ {'players':'e.g. 4','age':'e.g. 8','duration':'e.g. 30','min_price':'e.g. 100','max_price':'e.g. 500'}[name] }}" value="{{ request.args.get(name,'') }}"></label>
+            {% endfor %}
+        </details>
+        <label>Difficulty<select name="difficulty"><option value="">Any difficulty</option>{% for d in ['Easy','Medium','Hard'] %}<option {% if request.args.get('difficulty')==d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+        <label>Language<select name="game_language"><option value="">Any language</option>{% for l in languages %}<option {% if request.args.get('game_language')==l.game_language %}selected{% endif %}>{{ l.game_language }}</option>{% endfor %}</select></label>
+        <label class="check"><input type="checkbox" name="available" value="1" {% if request.args.get('available') %}checked{% endif %}> In stock only</label>
+        <div class="inline"><button>Apply filters</button><a href="{{ url_for('shop.home') }}">Clear</a></div>
+    </form>
+</details>
+{% endmacro %}
+
+{% macro catalogue() %}
+{% if products %}
+<div class="cards">
+    {% for p in products %}
+    <article class="panel card" data-category="{{ p.category_name }}">
+        <a class="art" aria-label="View {{ p.product_name }}" href="{{ url_for('shop.product',product_id=p.product_id) }}">{{ image(p) }}</a>
+        <button class="quick-view light" type="button" data-quick-view hidden aria-label="Quick view {{ p.product_name }}">Quick view <span aria-hidden="true">↗</span></button>
+        {% if g.user and g.user.role=='CUSTOMER' %}<form class="wishlist-action" method="post" action="{{ url_for('shop.wishlist') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="hidden" name="action" value="{{ 'remove' if p.product_id in saved else 'add' }}"><button type="submit" aria-label="{{ 'Remove from' if p.product_id in saved else 'Save to' }} wishlist">{{ '♥' if p.product_id in saved else '♡' }}</button></form>{% endif %}
+        <div class="card-info">
+            <small class="product-category">{{ p.category_name }}</small>{% if p.brand_name %}<small class="product-brand">{{ p.brand_name }}</small>{% endif %}
+            <h3><a href="{{ url_for('shop.product',product_id=p.product_id) }}">{{ p.product_name }}</a></h3>
+            {% if p.arabic_name %}<p class="arabic-title" lang="ar" dir="auto">{{ p.arabic_name }}</p>{% endif %}{{ meta(p) }}
+        </div>
+        <div class="card-actions">
+            <div><strong>{{ p.price|egp }}</strong><span class="stock {% if not p.stock_quantity %}out{% endif %}">{{ ('Only ' ~ p.stock_quantity ~ ' left in stock — hurry, order soon!') if p.price and p.stock_quantity and p.stock_quantity<=5 else 'In stock' if p.stock_quantity and p.price else 'Out of stock' if not p.stock_quantity else 'Price pending' }}</span></div>
+            {{ add(p) }}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="panel empty-results"><h2>No games match your filters.</h2><a class="button light" href="{{ url_for('shop.home') }}">Clear filters</a></div>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+{% if home %}
+<section class="campaign-hero pop-hero" aria-label="Discover Playroom">
+    <div class="campaign-copy">
+        <h1>Game night<br>starts here<span class="hero-period">.</span></h1>
+        <p>Cards, boards &amp; good company.</p>
+        <div class="inline"><a class="button pop-primary" href="{{ url_for('shop.home') }}">Explore {{ total }} games <span aria-hidden="true">→</span></a><a class="button campaign-ghost" href="#game-finder">Find my game</a></div>
+    </div>
+    <div class="pop-hero-photo">
+        <img class="hero-lifestyle" src="{{ url_for('static',filename='images/playroom-living-hero.jpg') }}" alt="Friends laughing together while playing tabletop games" fetchpriority="high" width="1500" height="1000">
+    </div>
+    <div class="hero-props" aria-hidden="true"><span class="hero-dice hero-dice-one">⚄</span><span class="hero-dice hero-dice-two">⚁</span><span class="hero-twinkle">✦</span></div>
+    <button type="button" class="motion-toggle light" data-motion-toggle hidden aria-pressed="false">Pause motion</button>
+</section>
+<section class="home-section mood-section" aria-labelledby="shop-categories">
+    <div class="section-heading"><h2 id="shop-categories">Pick your vibe<span class="hero-period">.</span></h2><a href="#all-categories">All categories ↗</a></div>
+    <div class="mood-grid">
+    {% for key,label,style in [('Party Games','Party night','party'),('Family Games','Family fun','family'),('Strategy Games','Brain games','brain'),('Two-Player Games','Two players','two')] %}
+        {% for c in categories if c.category_name==key and c.product_count>0 %}
+        <a href="{{ url_for('shop.home',category=c.category_id) }}" class="mood-card mood-{{ style }}"><span class="mood-art" aria-hidden="true"></span><strong>{{ label }}<small>{{ c.product_count }} games</small></strong><span class="mood-arrow" aria-hidden="true">→</span></a>
+        {% endfor %}
+    {% endfor %}
+    </div>
+</section>
+<section class="game-finder panel" id="game-finder">
+    <div><h2>Find a game<span aria-hidden="true">.</span></h2></div>
+    <form method="get" action="{{ url_for('shop.home') }}" data-validate>
+        <label>Players<select name="players"><option value="">Any number</option>{% for n in [1,2,3,4,5,6,8,10] %}<option>{{ n }}</option>{% endfor %}</select></label>
+        <label>Youngest age<select name="age"><option value="">Any age</option>{% for n in [4,6,8,10,12,16,18] %}<option>{{ n }}</option>{% endfor %}</select></label>
+        <label>Play time (minutes)<select name="duration"><option value="">Any duration</option>{% for n in [15,30,45,60,120] %}<option>{{ n }}</option>{% endfor %}</select></label>
+        <button>Find games <span aria-hidden="true">→</span></button>
+    </form>
+</section>
+
+<section id="games" class="home-section" aria-labelledby="featured-heading">
+    <div class="section-heading"><h2 id="featured-heading">Game night picks <span aria-hidden="true" class="pop-spark">✦</span></h2><a href="{{ url_for('shop.home') }}">See the full catalogue <span aria-hidden="true">↗</span></a></div>
+    <div class="featured-layout"><div class="featured-products">{{ catalogue() }}</div><section class="roll-game panel" aria-labelledby="roll-title">
+    <div class="roll-graphic" aria-hidden="true"><span class="roll-accent">✦</span><div class="roll-die" data-die>⚄</div><span class="roll-friend">⚁</span></div>
+    <h2 id="roll-title">Let the dice decide.</h2><p>Discover a game category at random.</p>
+    <button type="button" data-roll>Roll the dice <span aria-hidden="true">↗</span></button>
+    <div class="roll-result" aria-live="polite" data-roll-result hidden><strong data-roll-name></strong><a data-roll-link href="{{ url_for('shop.home') }}">Explore games →</a></div>
+    <button type="button" class="surprise-button" data-surprise hidden>Pick a mystery game <span aria-hidden="true">↗</span></button>
+    <div class="surprise-result" aria-live="polite" data-surprise-result hidden><a data-surprise-link href="{{ url_for('shop.home') }}"><span data-surprise-photo></span><strong data-surprise-name></strong><span>View game →</span></a></div>
+</section></div>
+</section>
+<section class="home-section collection-section" aria-labelledby="collections-heading">
+    <div class="section-heading"><h2 id="collections-heading">More ways to play<span class="hero-period">.</span></h2></div>
+    <div class="collection-cards living-collections">
+        <a class="collection-tile collection-value" href="{{ url_for('shop.home',max_price=500) }}"><span class="collection-art atlas-art" aria-hidden="true"></span><div><h3>Under EGP 500</h3><p>Big fun, little spend</p></div><i class="living-arrow" aria-hidden="true">→</i></a>
+        <a class="collection-tile collection-quick" href="{{ url_for('shop.home',duration=30) }}"><span class="collection-art atlas-art" aria-hidden="true"></span><div><h3>Quick games</h3><p>Up to 30 minutes</p></div><i class="living-arrow" aria-hidden="true">→</i></a>
+        <a class="collection-tile collection-ready" href="{{ url_for('shop.home',sort='popular',available=1) }}"><span class="collection-art atlas-art" aria-hidden="true"></span><div><h3>Ready to play</h3><p>Shop in-stock games</p></div><i class="living-arrow" aria-hidden="true">→</i></a>
+    </div>
+</section>
+<section class="home-section pop-categories" aria-labelledby="all-categories">
+    <div class="section-heading"><h2 id="all-categories">Explore every category <span aria-hidden="true" class="pop-spark">✦</span></h2><a href="{{ url_for('shop.home') }}">All games <span aria-hidden="true">↗</span></a></div>
+    {% set styles = {'Egyptian Games':'egypt','Card Games':'cards','Board Games':'board','Party Games':'party','Strategy Games':'strategy','Family Games':'family','Kids Games':'kids','Two-Player Games':'two','Trading Card Games':'cards','Educational Games':'education'} %}
+    {% set category_order = ['Egyptian Games','Card Games','Board Games','Party Games','Strategy Games','Family Games','Kids Games','Two-Player Games','Trading Card Games','Educational Games'] %}
+    <div class="category-grid" aria-label="Categories; bars show the share of visible catalog games. A game may appear in multiple categories.">
+        {% for label in category_order %}
+            {% for c in categories if c.category_name==label and c.product_count>0 %}
+            <a class="category-tile atlas-{{ styles[c.category_name] }}" data-roll-category="{{ c.category_name }}" data-category-count="{{ c.product_count }}" href="{{ url_for('shop.home',category=c.category_id) }}">
+                <strong>{{ c.category_name }}<small>{{ c.product_count }} games</small></strong><span class="category-photo atlas-art" aria-hidden="true"></span><span class="cat-arrow living-arrow" aria-hidden="true">→</span><span class="category-meter" aria-hidden="true" style="--meter:{{ (100*c.product_count/total)|round(1) if total else 0 }}%"><i></i></span>
+            </a>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+{% if promotions %}
+<section class="promo-strip" id="offers" aria-labelledby="offers-heading">
+    <h2 id="offers-heading">Offers</h2>
+    {% for promo in promotions %}<p>Use <strong>{{ promo.code }}</strong> for {{ promo.discount_percent }}% off at checkout.</p>{% endfor %}
+</section>
+{% endif %}
+{% else %}
+{% set selected_category = categories|selectattr('category_id','equalto',request.args.get('category',0)|int)|first|default(none) %}
+<div class="catalogue-heading living-shop-hero">
+    <div class="shop-hero-copy">
+        <a class="breadcrumb" href="{{ url_for('shop.landing') }}">Home → Shop</a>
+        <h1>{% if selected_category %}{{ selected_category.category_name }}{% elif request.args.get('q') %}Find your game{% else %}Find your next favourite{% endif %}<span class="hero-period">.</span></h1>
+        <p>{{ total }} {{ 'game' if total==1 else 'games' }}{% if request.args.get('q') %} for “{{ request.args.q }}”{% endif %}</p>
+        <div class="shop-hero-actions"><a href="{{ url_for('shop.home',available=1) }}" class="button shop-pick">Ready to play →</a><a href="{{ url_for('shop.landing') }}#game-finder">Game finder ↗</a></div>
+    </div>
+    <div class="shop-hero-art" aria-hidden="true"><span class="shop-float shop-float-one">⚄</span><span class="shop-float shop-float-two">⚁</span><span class="shop-star">✦</span></div>
+</div>
+<nav class="shop-category-rail" aria-label="Shop by category">
+    <a class="shop-category-chip {% if not selected_category %}chosen{% endif %}" href="{{ url_for('shop.home',**dict(request.args.to_dict(),category='',page=1)) }}" {% if not selected_category %}aria-current="page"{% endif %}>All games</a>
+    {% for c in categories if c.product_count>0 %}
+    <a class="shop-category-chip {% if selected_category and selected_category.category_id==c.category_id %}chosen{% endif %}" href="{{ url_for('shop.home',**dict(request.args.to_dict(),category=c.category_id,page=1)) }}" {% if selected_category and selected_category.category_id==c.category_id %}aria-current="page"{% endif %}>{{ c.category_name }}</a>
+    {% endfor %}
+</nav>
+<div class="store">
+    {{ filters() }}
+    <section class="catalog living-catalog" aria-label="Game results">
+    <div class="catalog-results-head"><strong>{{ total }} {{ 'result' if total==1 else 'results' }}</strong>
+        {% set active = request.args.to_dict() %}
+        {% for key,label in [('q','Search'),('category','Category'),('min_price','Minimum EGP'),('max_price','Maximum EGP'),('players','Players'),('age','Age'),('duration','Minutes'),('difficulty','Difficulty'),('game_language','Language'),('available','In stock'),('sort','Sort')] %}
+        {% if active.get(key) %}<a class="filter-chip" href="{{ url_for('shop.home', **dict(active, **{key:'', 'page':1})) }}" aria-label="Remove {{ label }} filter">{{ label }}{% if key=='category' and selected_category %}: {{ selected_category.category_name }}{% elif key not in ('available','sort') %}: {{ active[key] }}{% endif %}<span aria-hidden="true">×</span></a>{% endif %}
+        {% endfor %}
+    </div>{{ catalogue() }}
+    {% if pages>1 %}<nav class="pagination" aria-label="Catalogue pages">{% if page>1 %}<a class="button light" href="{{ url_for('shop.home', **dict(request.args.to_dict(),page=page-1)) }}">Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page<pages %}<a class="button light" href="{{ url_for('shop.home', **dict(request.args.to_dict(),page=page+1)) }}">Next</a>{% endif %}</nav>{% endif %}
+    </section>
+</div>
+{% endif %}
+<dialog class="game-preview" data-game-preview aria-labelledby="preview-title">
+    <div class="preview-top"><h2 id="preview-title" data-preview-title>Game details</h2><button class="light preview-close" type="button" data-preview-close aria-label="Close quick view">×</button></div>
+    <div class="preview-body"><div data-preview-art></div><div><div data-preview-info></div><div data-preview-actions></div><a class="button" data-preview-link href="{{ url_for('shop.home') }}">Full game details →</a></div></div>
+</dialog>
+{% endblock %}

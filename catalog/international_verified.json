@@ -1,0 +1,237 @@
+[
+  {
+    "name": "UNO Flex",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-flex-card-game-fun-games-for-family-and-game-nights/",
+    "price_egp": 495,
+    "brand": "Mattel",
+    "description": "UNO variant for family game nights.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified."
+  },
+  {
+    "name": "UNO All Wild",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-all-wild-card-game-for-family-night-no-matching-colors-or-numbers-because-all-cards-are-wild/",
+    "price_egp": 495,
+    "brand": "Mattel",
+    "description": "Every card is wild; matching numbers or colours is unnecessary.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified."
+  },
+  {
+    "name": "UNO Show 'Em No Mercy",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-show-em-no-mercy/",
+    "price_egp": 750,
+    "brand": "Mattel",
+    "description": "UNO No Mercy edition.",
+    "notes": "Bingo category lists 750 EGP; another indexed snapshot had a promotional 375 EGP. Use category-listed reference, not a platform sale."
+  },
+  {
+    "name": "UNO Deluxe",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-deluxe/",
+    "price_egp": 950,
+    "brand": "Mattel",
+    "description": "UNO in a protective tin with deck, instructions and scoring supplies.",
+    "notes": "Bingo description says ages 7+, although its site category Age field says 3+; use description.",
+    "min_players": 2,
+    "max_players": 10,
+    "min_age": 7,
+    "gameplay": "Empty your hand by matching cards; score points across rounds."
+  },
+  {
+    "name": "UNO Junior",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-junior-card-game-for-kids-with-simple-rules-animal-matching-for-2-4-players/",
+    "price_egp": 450,
+    "brand": "Mattel",
+    "description": "Animal matching edition for children.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "min_players": 2,
+    "max_players": 4
+  },
+  {
+    "name": "UNO Zero",
+    "source_url": "https://www.bingo.eg/product/mattel-uno-zero-score-low-to-win-big/",
+    "price_egp": 750,
+    "brand": "Mattel",
+    "description": "UNO variant focused on low scores.",
+    "notes": "Bingo category listed 750 EGP; product snapshot previously listed sale price 375 EGP. No platform sale assumed."
+  },
+  {
+    "name": "Liar's UNO",
+    "source_url": "https://www.bingo.eg/product/mattel-liars-uno-card-game-for-adults-kids-families-parties-game-nights-trick-play-bluffing/",
+    "price_egp": 495,
+    "brand": "Mattel",
+    "description": "UNO version introducing bluffing and trick play.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified."
+  },
+  {
+    "name": "Phase 10",
+    "source_url": "https://nilco-int.com/en/products/246-plastic-box-phase-10",
+    "price_egp": 250,
+    "brand": "Nilco",
+    "description": "Rummy-style game with ten phases.",
+    "notes": "Observed plastic-box Phase 10 edition from Nilco; do not assume retailer stock.",
+    "arabic_name": "بلاسيتك بوكس - المراحل العاشره",
+    "min_players": 2,
+    "max_players": 6,
+    "min_age": 7,
+    "play_time": 30,
+    "gameplay": "Complete one phase per round; if you fail, repeat the phase next round."
+  },
+  {
+    "name": "Deal Millionaire",
+    "source_url": "https://nilco-int.com/en/products/244-plastic-box-deal-millionaire",
+    "price_egp": 250,
+    "brand": null,
+    "description": "Card-based property trading game.",
+    "notes": "Nilco Plastic Box Deal Millionaire variant; price only applies to that exact variant."
+  },
+  {
+    "name": "Exploding Kittens",
+    "source_url": "https://www.hobbycorneregypt.com/products/exploding-kittens-1",
+    "price_egp": 1550,
+    "brand": null,
+    "description": "Players draw from a deck and use action cards to avoid elimination.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "gameplay": "Draw cards in turns; use action cards to alter draws or avoid an exploding kitten."
+  },
+  {
+    "name": "Exploding Kittens Good vs Evil",
+    "source_url": "https://www.hobbycorneregypt.com/products/exploding-kittens-good-vs-evil",
+    "price_egp": 1795,
+    "brand": null,
+    "description": "Standalone version inspired by the animated series and adding Armageddon cards.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "gameplay": "Use your cards to survive drawing exploding kittens; the surviving player wins."
+  },
+  {
+    "name": "Taco Cat Goat Cheese Pizza",
+    "source_url": "https://nilco-int.com/en/products/31-taco",
+    "price_egp": 195,
+    "brand": "Blue Orange",
+    "description": "Fast reaction card game.",
+    "notes": "Nilco TACO product description identifies Taco Cat Goat Cheese Pizza. Price varies by indexed snapshot; observed 195 EGP product page.",
+    "gameplay": "Say words in sequence, turn cards over and slap the central pile when a word matches the card."
+  },
+  {
+    "name": "Taco 2",
+    "source_url": "https://nilco-int.com/en/products/174-taco-2",
+    "price_egp": 285,
+    "brand": null,
+    "description": "Card game listed in Nilco’s catalogue.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified."
+  },
+  {
+    "name": "Go Fish",
+    "source_url": "https://kassemstore.com/product/go-fish-card-game-stitch",
+    "price_egp": null,
+    "brand": "Nilco",
+    "description": null,
+    "notes": "Local retailer verified Disney Stitch variant at 295 EGP; original unspecified edition differs, price left unverified."
+  },
+  {
+    "name": "Scout",
+    "source_url": "https://www.hobbycorneregypt.com/products/scout",
+    "price_egp": 1195,
+    "brand": null,
+    "description": "Card game about building and improving a performance lineup.",
+    "notes": "Hobby Corner product listing observed in older indexed snapshot; current price/availability may differ."
+  },
+  {
+    "name": "12 Days",
+    "source_url": "https://www.hobbycorneregypt.com/products/12-days",
+    "price_egp": 995,
+    "brand": null,
+    "description": "Holiday-themed card game played over twelve rounds.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "gameplay": "Pass a gift card, reveal competing cards, collect round points and score remaining gifts."
+  },
+  {
+    "name": "9 Lives",
+    "source_url": "https://www.hobbycorneregypt.com/products/9-lives",
+    "price_egp": 1395,
+    "brand": null,
+    "description": "Push-your-luck card game based on a running total of nine.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "gameplay": "Play numbered and action cards; force opponents to bust, and collect points."
+  },
+  {
+    "name": "Oh My Gold",
+    "source_url": "https://nilco-int.com/en/products/172-oh-my-gold",
+    "price_egp": 275,
+    "brand": "Blue Orange",
+    "description": null,
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "min_players": 2,
+    "max_players": 4,
+    "min_age": 6
+  },
+  {
+    "name": "Bubble Stories",
+    "source_url": "https://nilco-int.com/en/products/176-bubble-stories",
+    "price_egp": 275,
+    "brand": "Blue Orange",
+    "description": null,
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "min_players": 2,
+    "max_players": 4,
+    "min_age": 6
+  },
+  {
+    "name": "I Am a Banana",
+    "source_url": "https://nilco-int.com/en/products/167-i-am-a-banana",
+    "price_egp": 395,
+    "brand": "Blue Orange",
+    "description": null,
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified."
+  },
+  {
+    "name": "Shut Up!",
+    "source_url": "https://nilco-int.com/en/products/171-shut-up",
+    "price_egp": 395,
+    "brand": null,
+    "description": null,
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "min_players": 3,
+    "max_players": 12
+  },
+  {
+    "name": "Shitty Questions",
+    "source_url": "https://nilco-int.com/en/products/170-shitty-questions",
+    "price_egp": 395,
+    "brand": "Blue Orange",
+    "description": "Question-and-answer party game.",
+    "notes": "Observed listing only; actual platform inventory and supplier relationship unverified.",
+    "gameplay": "Ask questions and secretly rate each response with the game pieces."
+  },
+  {
+    "name": "#ABtalks",
+    "source_url": "https://nilco-int.com/en/products/342-abtalks-official-card-game",
+    "price_egp": 900,
+    "brand": "ABtalks",
+    "description": "Conversation cards inspired by the interview show.",
+    "notes": "Nilco product listing; official brand title retained. Supplier relationship and platform stock unverified.",
+    "min_age": 12
+  },
+  {
+    "name": "12 Gangsters",
+    "source_url": "https://nilco-int.com/en/products/169-12-gangsters",
+    "price_egp": 295,
+    "brand": "Blue Orange",
+    "description": null,
+    "notes": "Observed listing only; platform inventory and supplier relationship unverified.",
+    "min_players": 3,
+    "max_players": 6,
+    "min_age": 9
+  },
+  {
+    "name": "Uly & Polly",
+    "source_url": "https://nilco-int.com/en/products/175-uly-amp-polly",
+    "price_egp": 275,
+    "brand": "Blue Orange",
+    "description": "Search for a hidden wolf among the sheep.",
+    "notes": "Observed listing only; platform inventory and supplier relationship unverified.",
+    "min_players": 2,
+    "max_players": 5,
+    "min_age": 5,
+    "play_time": 15,
+    "gameplay": "One player hides the wolf; others move the sheepdog to locate it."
+  }
+]

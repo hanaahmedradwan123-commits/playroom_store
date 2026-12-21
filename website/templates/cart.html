@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,image with context %}
+{% block content %}
+<section class="cart-banner living-shop-hero" aria-labelledby="cart-title">
+    <div class="shop-hero-copy"><a class="breadcrumb" href="{{ url_for('shop.home') }}">← Continue shopping</a>
+    <h1 id="cart-title">Game night awaits<span class="hero-period">.</span></h1>
+    <p>Your cart · {{ items|sum(attribute='quantity') }} {{ 'game' if items|sum(attribute='quantity')==1 else 'games' }}</p></div>
+    <div class="cart-banner-art" aria-hidden="true"><span>⚄</span><i>✦</i></div>
+</section>
+{% if items %}
+<div class="cart-layout">
+<section class="cart-items" aria-label="Your cart items">
+{% for item in items %}
+    {% set active = item.is_active and item.approval_status=="APPROVED" and not item.is_archived %}
+    {% set invalid = not active or not item.price or item.quantity>item.stock_quantity %}
+    <article class="cart-item panel" data-cart-item>
+        {% if active %}<a class="cart-item-image" href="{{ url_for('shop.product',product_id=item.product_id) }}" aria-label="View {{ item.product_name }}">{{ image(item) }}</a>{% else %}<div class="cart-item-image">{{ image(item) }}</div>{% endif %}
+        <div class="cart-item-info"><h2>{% if active %}<a href="{{ url_for('shop.product',product_id=item.product_id) }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}</h2>
+          <p class="cart-unit">{{ item.price|egp }} each</p>
+          {% if invalid %}<p class="alert">Adjust or remove this item.</p>{% endif %}
+          <form class="cart-controls" method="post" data-cart-quantity>
+             {{ csrf() }}<input name="product_id" type="hidden" value="{{ item.product_id }}">
+             <div class="quantity-control">
+                 <button type="button" class="light qty-step" data-step="-1" hidden aria-label="Decrease quantity for {{ item.product_name }}">−</button>
+                 <input aria-label="Quantity for {{ item.product_name }}" name="quantity" type="number" placeholder="1" min="1" max="{{ item.stock_quantity }}" value="{{ item.quantity }}" required>
+                 <button type="button" class="light qty-step" data-step="1" hidden aria-label="Increase quantity for {{ item.product_name }}">+</button>
+             </div>
+             <button class="cart-update" name="action" value="update" {% if not active or not item.price or not item.stock_quantity %}disabled{% endif %}>Update</button>
+             <button class="light cart-remove" name="action" value="remove" formnovalidate>Remove</button>
+             <small class="quantity-status" data-quantity-status aria-live="polite"></small>
+          </form>
+        </div>
+        <div class="cart-line-total"><span>Item total</span><strong>{{ (item.quantity*item.price)|egp if item.price is not none else "Price pending" }}</strong></div>
+    </article>
+{% endfor %}
+</section>
+<aside class="cart-summary panel" aria-labelledby="cart-summary-title">
+    <div class="summary-visual" aria-hidden="true"><span>⚄</span><span>⚁</span><i>✦</i></div>
+    <h2 id="cart-summary-title">Order summary</h2>
+    <dl><div><dt>Games</dt><dd>{{ items|sum(attribute='quantity') }}</dd></div><div class="summary-subtotal"><dt>Subtotal</dt><dd>{{ subtotal|egp }}</dd></div></dl>
+    <p>Discounts and final total are confirmed at checkout.</p>
+    {% if blocked %}<p class="alert" role="alert">Adjust or remove unavailable items before checkout.</p><button disabled class="checkout-cta">Checkout</button>{% else %}<a class="button checkout-cta" href="{{ url_for('shop.checkout') }}">Checkout <span aria-hidden="true">→</span></a>{% endif %}
+    <a class="continue-cta" href="{{ url_for('shop.home') }}">Continue shopping</a>
+</aside>
+</div>
+{% else %}
+<section class="panel cart-empty" aria-labelledby="empty-title">
+    <div class="empty-cart-art" aria-hidden="true"><span>⚄</span><span>⚁</span><i>✦</i></div>
+    <div><h2 id="empty-title">Your cart is empty<span class="hero-period">.</span></h2><p>Pick a game and let the good times roll.</p><a class="button" href="{{ url_for('shop.home') }}">Browse games →</a> <a class="empty-find" href="{{ url_for('shop.landing') }}#game-finder">Find my game ↗</a></div>
+</section>
+{% endif %}
+{% endblock %}

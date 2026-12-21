@@ -1,0 +1,63 @@
+[
+  {
+    "product_id": 89,
+    "name": "Go Fish",
+    "source_url": "https://kassemstore.com/product/go-fish-card-game-stitch",
+    "rights": "unverified; local source reference only",
+    "source_title": "Go Fish Card Game - Stitch",
+    "method": "product structured data or listing Open Graph",
+    "image_url": "https://kassemstore.com/wp-content/uploads/2025/07/6223007324076.png",
+    "status": "candidate",
+    "format": "png",
+    "width": 800,
+    "height": 800,
+    "sha256": "d66252a18c3e54bce9c67826154d757765ad7292307c453c5cb1e205cf1ea7a7",
+    "filename": "market-89-d66252a18c.png"
+  },
+  {
+    "product_id": 115,
+    "name": "Tic Tac Toe",
+    "source_url": "https://www.ikea.com/eg/en/p/grejsimojs-board-game-tic-tac-toe-multicolour-50602032/",
+    "rights": "unverified; local source reference only",
+    "source_title": "GREJSIMOJS Board game - tic-tac-toe/multicolour",
+    "method": "product structured data or listing Open Graph",
+    "image_url": "https://www.ikea.com/eg/en/images/products/grejsimojs-board-game-tic-tac-toe-multicolour__1430658_pe982856_s5.jpg",
+    "status": "candidate",
+    "format": "jpg",
+    "width": 1400,
+    "height": 1400,
+    "sha256": "d95a141beaad43ae263c01bae3f3925d7d49d6d886bd42a388d074a2b1f2e818",
+    "filename": "market-115-d95a141bea.jpg"
+  },
+  {
+    "product_id": 118,
+    "name": "Jenga",
+    "source_url": "https://z4eg.com/product/hasbro-gaming-jenga-classic/",
+    "rights": "unverified; local source reference only",
+    "source_title": "لعبة جينجا كلاسيك Jenga Classic من Hasbro Gaming - 54 قطعة خشب",
+    "method": "product structured data or listing Open Graph",
+    "image_url": "https://z4eg.com/wp-content/uploads/2026/10/z4eg-d984d8b9d8a8d8a9-d8acd98ad986d8acd8a7-d983d984d8a7d8b3d98ad983-jenga-classic-d985d986-hasbro-gaming-54-d982d8b7d8b9d8a9-d8aed8b4d8a8-f972dd.jpg",
+    "status": "candidate",
+    "format": "jpg",
+    "width": 628,
+    "height": 1000,
+    "sha256": "b85e5de0c2c355c06297021cf983e0540dc303e223f8224050fa17117c7a2080",
+    "filename": "market-118-b85e5de0c2.jpg"
+  },
+  {
+    "product_id": 131,
+    "name": "Pictionary",
+    "source_url": "https://shop.mattel.com/products/pictionary-dkd47",
+    "rights": "unverified; local source reference only",
+    "status": "page unavailable",
+    "http_status": 429
+  },
+  {
+    "product_id": 146,
+    "name": "Atlantis Exodus",
+    "source_url": "https://capstone-games.com/products/atlantis-exodus",
+    "rights": "unverified; local source reference only",
+    "status": "page unavailable",
+    "http_status": 429
+  }
+]
